@@ -191,7 +191,7 @@ export function Header({
                 {mounted && totalPermanent > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-300">
                     <InfinityIcon className="h-3 w-3" />
-                    {totalPermanent} permanen
+                    {totalPermanent} hafal
                   </span>
                 )}
               </div>

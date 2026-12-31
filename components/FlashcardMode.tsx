@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Shuffle,
   Trophy,
   Volume2,
+  X,
 } from "lucide-react";
 import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
@@ -60,6 +61,50 @@ export function FlashcardMode({
   const [shuffleOrder, setShuffleOrder] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [toast, setToast] = useState<{
+    id: number;
+    kanji: string;
+    type: "temporary" | "permanent";
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMarkMemorized = useCallback(
+    (item: NormalizedKanjiItem) => {
+      const wasDue = isDueReview(item.no);
+      onToggleMemorized(item.no);
+      setIsFlipped(false);
+
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({
+        id: Date.now(),
+        kanji: item.kanji,
+        type: wasDue ? "permanent" : "temporary",
+      });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 3500);
+    },
+    [isDueReview, onToggleMemorized]
+  );
 
   // Exclude all currently memorized kanji (both permanent and active 60m cooldown)
   const availableItems = useMemo(
@@ -137,19 +182,87 @@ export function FlashcardMode({
         speakJapanese(current.primaryReading);
       } else if (e.key.toLowerCase() === "h") {
         e.preventDefault();
-        onToggleMemorized(current.no);
+        handleMarkMemorized(current);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [current, handleNext, handlePrev, onToggleMemorized]);
+  }, [current, handleNext, handlePrev, handleMarkMemorized]);
+
+  const toastElement = toast ? (
+    <div
+      key={toast.id}
+      role="status"
+      aria-live="polite"
+      className={`clay-surface fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-[22px] border px-4 py-3 ${
+        toast.type === "permanent"
+          ? "border-sky-500/50 bg-[#121c29]"
+          : "border-emerald-500/50 bg-[#11201b]"
+      }`}
+    >
+      <div
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+          toast.type === "permanent"
+            ? "bg-sky-500/20 text-sky-300"
+            : "bg-emerald-500/20 text-emerald-300"
+        }`}
+      >
+        {toast.type === "permanent" ? (
+          <InfinityIcon className="h-4 w-4" />
+        ) : (
+          <Clock className="h-4 w-4" />
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p
+          className={`text-sm font-extrabold leading-snug ${
+            toast.type === "permanent" ? "text-sky-200" : "text-emerald-200"
+          }`}
+        >
+          <span className="font-jp">{toast.kanji}</span>{" "}
+          {toast.type === "permanent"
+            ? "diingat permanen!"
+            : "ditandai hafal!"}
+        </p>
+        <p className="text-xs font-medium text-[#9A94B0]">
+          {toast.type === "permanent"
+            ? "Bisa dicek kembali di mode Daftar."
+            : "Akan ditinjau ulang 1 jam lagi."}
+        </p>
+      </div>
+
+      {toast.type === "permanent" && onGoToList && (
+        <button
+          type="button"
+          onClick={() => {
+            dismissToast();
+            onGoToList();
+          }}
+          className="shrink-0 rounded-full bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-200"
+        >
+          Cek
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={dismissToast}
+        aria-label="Tutup notifikasi"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9A94B0]"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  ) : null;
 
   // All kanji in this page are memorized!
   if (deck.length === 0) {
     const hasNextPage = pageNumber < level.totalPages;
 
     return (
-      <motion.div
+      <>
+        <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
@@ -266,7 +379,9 @@ export function FlashcardMode({
             )}
           </div>
         </div>
-      </motion.div>
+        </motion.div>
+        {toastElement}
+      </>
     );
   }
 
@@ -287,13 +402,13 @@ export function FlashcardMode({
           {hiddenCooldownCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
               <Clock className="h-3 w-3" />
-              {hiddenCooldownCount} hafal disembunyikan
+              {hiddenCooldownCount} tinjau ulang
             </span>
           )}
           {hiddenPermanentCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
               <InfinityIcon className="h-3 w-3" />
-              {hiddenPermanentCount} permanen
+              {hiddenPermanentCount} hafal
             </span>
           )}
         </div>
@@ -514,7 +629,7 @@ export function FlashcardMode({
 
         <button
           type="button"
-          onClick={() => onToggleMemorized(current.no)}
+          onClick={() => handleMarkMemorized(current)}
           className={`clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-extrabold transition-colors ${
             memorized
               ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
@@ -577,6 +692,7 @@ export function FlashcardMode({
         </kbd>{" "}
         hafal
       </p>
+      {toastElement}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -145,14 +145,10 @@ export function ListMode({
                 type="button"
                 onClick={() => setFilter(f.id)}
                 className={`clay-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                  active
-                    ? f.id === "memorized"
-                      ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
-                      : "text-white"
-                    : "clay-elevated text-[#9A94B0]"
+                  active ? "text-white" : "clay-elevated text-[#9A94B0]"
                 }`}
                 style={
-                  active && f.id !== "memorized"
+                  active
                     ? {
                         background: level.accentBarStyle,
                         boxShadow:
@@ -180,10 +176,6 @@ export function ListMode({
             );
           })}
         </div>
-
-        <p className="text-xs font-medium text-[#9A94B0]">
-          Halaman {pageNumber} • Hafal 2x setelah review → permanen (biru).
-        </p>
       </div>
 
       {/* Cards Grid */}
