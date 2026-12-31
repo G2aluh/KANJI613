@@ -21,5 +21,12 @@ export type StudyMode = "list" | "flashcard" | "quiz";
 export type ListFilter = "all" | "unmemorized" | "memorized";
 export type QuizType = "imi" | "yomikata";
 
-/** Maps kanji `no` -> timestamp (ms) when marked as memorized. */
-export type MemorizedMap = Record<number, number>;
+export interface KanjiProgressEntry {
+  /** Timestamp (ms) when marked as memorized. */
+  at: number;
+  /** True once the user confirms memorized again after the 1-hour review. */
+  permanent?: boolean;
+}
+
+/** Maps kanji `no` -> progress entry (timestamp + optional permanent flag). */
+export type MemorizedMap = Record<number, KanjiProgressEntry>;

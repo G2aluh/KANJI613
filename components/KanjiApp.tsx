@@ -17,10 +17,12 @@ export function KanjiApp() {
   const [currentPage, setCurrentPage] = useState(1);
   const [mode, setMode] = useState<StudyMode>("list");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isQuizActive, setIsQuizActive] = useState(false);
 
   const {
     mounted,
     isMemorized,
+    isPermanent,
     isDueReview,
     getRemainingMs,
     toggleMemorized,
@@ -50,21 +52,37 @@ export function KanjiApp() {
     setCurrentPage(page);
     setSearchQuery("");
     setMode("list");
+    setIsQuizActive(false);
   };
+
+  const handleChangeMode = (nextMode: StudyMode) => {
+    setMode(nextMode);
+    if (nextMode !== "quiz") {
+      setIsQuizActive(false);
+    }
+  };
+
+  const showFocusedQuiz = mode === "quiz" && isQuizActive && !trimmedQuery;
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100">
-      <Header
-        totalItems={kanjiData.total_items}
-        totalMemorized={totalMemorized}
-        totalDueReview={totalDueReview}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onResetProgress={resetProgress}
-        mounted={mounted}
-      />
+      {!showFocusedQuiz && (
+        <Header
+          totalItems={kanjiData.total_items}
+          totalMemorized={totalMemorized}
+          totalDueReview={totalDueReview}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onResetProgress={resetProgress}
+          mounted={mounted}
+        />
+      )}
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-16 sm:px-6">
+      <main
+        className={`mx-auto max-w-6xl px-4 sm:px-6 ${
+          showFocusedQuiz ? "py-4 pb-8" : "space-y-6 py-6 pb-16"
+        }`}
+      >
         {trimmedQuery ? (
           <SearchResults
             query={searchQuery.trim()}
@@ -72,30 +90,35 @@ export function KanjiApp() {
             onClear={() => setSearchQuery("")}
             onJumpToPage={handleJumpToPage}
             isMemorized={isMemorized}
+            isPermanent={isPermanent}
             isDueReview={isDueReview}
             getRemainingMs={getRemainingMs}
             onToggleMemorized={toggleMemorized}
           />
         ) : (
           <>
-            <PageSelector
-              currentPage={currentPage}
-              onSelectPage={setCurrentPage}
-              getPageStats={getPageStats}
-            />
+            {!showFocusedQuiz && (
+              <>
+                <PageSelector
+                  currentPage={currentPage}
+                  onSelectPage={setCurrentPage}
+                  getPageStats={getPageStats}
+                />
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-zinc-100">
-                  Halaman {currentPage}
-                </h2>
-                <p className="text-xs text-zinc-400">
-                  {pageItems.length} kanji • No. {pageItems[0]?.no}–
-                  {pageItems[pageItems.length - 1]?.no}
-                </p>
-              </div>
-              <ModeTabs mode={mode} onChangeMode={setMode} />
-            </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold text-zinc-100">
+                      Halaman {currentPage}
+                    </h2>
+                    <p className="text-xs text-zinc-400">
+                      {pageItems.length} kanji • No. {pageItems[0]?.no}–
+                      {pageItems[pageItems.length - 1]?.no}
+                    </p>
+                  </div>
+                  <ModeTabs mode={mode} onChangeMode={handleChangeMode} />
+                </div>
+              </>
+            )}
 
             <AnimatePresence mode="wait">
               <motion.div
@@ -110,6 +133,7 @@ export function KanjiApp() {
                     items={pageItems}
                     pageNumber={currentPage}
                     isMemorized={isMemorized}
+                    isPermanent={isPermanent}
                     isDueReview={isDueReview}
                     getRemainingMs={getRemainingMs}
                     onToggleMemorized={toggleMemorized}
@@ -121,6 +145,7 @@ export function KanjiApp() {
                     items={pageItems}
                     pageNumber={currentPage}
                     isMemorized={isMemorized}
+                    isPermanent={isPermanent}
                     isDueReview={isDueReview}
                     getRemainingMs={getRemainingMs}
                     onToggleMemorized={toggleMemorized}
@@ -132,6 +157,7 @@ export function KanjiApp() {
                     items={pageItems}
                     pageNumber={currentPage}
                     onMarkMemorized={markMemorized}
+                    onActiveChange={setIsQuizActive}
                   />
                 )}
               </motion.div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { allKanjiItems, getPageItems, ONE_HOUR_MS } from "@/lib/kanji-data";
-import type { MemorizedMap } from "@/types/kanji";
+import type { KanjiProgressEntry, MemorizedMap } from "@/types/kanji";
 
 const STORAGE_KEY = "kanji-613-progress-v2";
 const STORAGE_EVENT = "kanji-progress-change";
@@ -15,7 +15,7 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
       const now = Date.now();
       const map: MemorizedMap = {};
       for (const n of parsed) {
-        if (typeof n === "number") map[n] = now;
+        if (typeof n === "number") map[n] = { at: now, permanent: false };
       }
       return map;
     }
@@ -23,8 +23,18 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
       const map: MemorizedMap = {};
       for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
         const numKey = Number(k);
-        if (Number.isFinite(numKey) && typeof v === "number" && Number.isFinite(v)) {
-          map[numKey] = v;
+        if (!Number.isFinite(numKey)) continue;
+        // Backwards compatibility with older numeric timestamp format
+        if (typeof v === "number" && Number.isFinite(v)) {
+          map[numKey] = { at: v, permanent: false };
+        } else if (v && typeof v === "object") {
+          const entry = v as Partial<KanjiProgressEntry>;
+          if (typeof entry.at === "number" && Number.isFinite(entry.at)) {
+            map[numKey] = {
+              at: entry.at,
+              permanent: Boolean(entry.permanent),
+            };
+          }
         }
       }
       return map;
@@ -100,13 +110,22 @@ export function useKanjiProgress() {
     }
   }, []);
 
+  const isPermanent = useCallback(
+    (no: number): boolean => {
+      if (!mounted) return false;
+      return Boolean(memorizedMap[no]?.permanent);
+    },
+    [memorizedMap, mounted]
+  );
+
   const isMemorized = useCallback(
     (no: number): boolean => {
       if (!mounted) return false;
-      const ts = memorizedMap[no];
-      if (!ts) return false;
-      const current = now || ts;
-      return current - ts < ONE_HOUR_MS;
+      const entry = memorizedMap[no];
+      if (!entry) return false;
+      if (entry.permanent) return true;
+      const current = now || entry.at;
+      return current - entry.at < ONE_HOUR_MS;
     },
     [memorizedMap, mounted, now]
   );
@@ -114,9 +133,9 @@ export function useKanjiProgress() {
   const isDueReview = useCallback(
     (no: number): boolean => {
       if (!mounted) return false;
-      const ts = memorizedMap[no];
-      if (!ts || !now) return false;
-      return now - ts >= ONE_HOUR_MS;
+      const entry = memorizedMap[no];
+      if (!entry || entry.permanent || !now) return false;
+      return now - entry.at >= ONE_HOUR_MS;
     },
     [memorizedMap, mounted, now]
   );
@@ -124,10 +143,10 @@ export function useKanjiProgress() {
   const getRemainingMs = useCallback(
     (no: number): number => {
       if (!mounted) return 0;
-      const ts = memorizedMap[no];
-      if (!ts) return 0;
-      const current = now || ts;
-      const remaining = ONE_HOUR_MS - (current - ts);
+      const entry = memorizedMap[no];
+      if (!entry || entry.permanent) return 0;
+      const current = now || entry.at;
+      const remaining = ONE_HOUR_MS - (current - entry.at);
       return remaining > 0 ? remaining : 0;
     },
     [memorizedMap, mounted, now]
@@ -137,15 +156,23 @@ export function useKanjiProgress() {
     (no: number) => {
       const current = Date.now();
       setNow(current);
-      const ts = memorizedMap[no];
-      const currentlyActive = ts !== undefined && current - ts < ONE_HOUR_MS;
-
+      const entry = memorizedMap[no];
       const next: MemorizedMap = { ...memorizedMap };
-      if (currentlyActive) {
+
+      if (!entry) {
+        // First time memorized -> temporary for 1 hour
+        next[no] = { at: current, permanent: false };
+      } else if (entry.permanent) {
+        // Unmark permanent memorized
         delete next[no];
+      } else if (current - entry.at >= ONE_HOUR_MS) {
+        // Marked memorized a 2nd time after review -> PERMANENT!
+        next[no] = { at: current, permanent: true };
       } else {
-        next[no] = current;
+        // Currently within 1-hour window -> unmark
+        delete next[no];
       }
+
       persist(next);
     },
     [memorizedMap, persist]
@@ -155,7 +182,11 @@ export function useKanjiProgress() {
     (no: number) => {
       const current = Date.now();
       setNow(current);
-      persist({ ...memorizedMap, [no]: current });
+      const existing = memorizedMap[no];
+      const makePermanent =
+        existing !== undefined &&
+        (Boolean(existing.permanent) || current - existing.at >= ONE_HOUR_MS);
+      persist({ ...memorizedMap, [no]: { at: current, permanent: makePermanent } });
     },
     [memorizedMap, persist]
   );
@@ -179,10 +210,14 @@ export function useKanjiProgress() {
     let mem = 0;
     let due = 0;
     for (const item of allKanjiItems) {
-      const ts = memorizedMap[item.no];
-      if (!ts) continue;
-      const current = now || ts;
-      if (current - ts < ONE_HOUR_MS) mem += 1;
+      const entry = memorizedMap[item.no];
+      if (!entry) continue;
+      if (entry.permanent) {
+        mem += 1;
+        continue;
+      }
+      const current = now || entry.at;
+      if (current - entry.at < ONE_HOUR_MS) mem += 1;
       else due += 1;
     }
     return { totalMemorized: mem, totalDueReview: due };
@@ -196,10 +231,14 @@ export function useKanjiProgress() {
       let memorized = 0;
       let due = 0;
       for (const item of items) {
-        const ts = memorizedMap[item.no];
-        if (!ts) continue;
-        const current = now || ts;
-        if (current - ts < ONE_HOUR_MS) memorized += 1;
+        const entry = memorizedMap[item.no];
+        if (!entry) continue;
+        if (entry.permanent) {
+          memorized += 1;
+          continue;
+        }
+        const current = now || entry.at;
+        if (current - entry.at < ONE_HOUR_MS) memorized += 1;
         else due += 1;
       }
       return { total, memorized, due };
@@ -211,6 +250,7 @@ export function useKanjiProgress() {
     mounted,
     now,
     isMemorized,
+    isPermanent,
     isDueReview,
     getRemainingMs,
     toggleMemorized,

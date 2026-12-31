@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Circle, Clock, Sparkles, Volume2 } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Infinity as InfinityIcon, Sparkles, Volume2 } from "lucide-react";
 import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { KanjiItem, ListFilter } from "@/types/kanji";
@@ -11,6 +11,7 @@ interface ListModeProps {
   items: KanjiItem[];
   pageNumber: number;
   isMemorized: (no: number) => boolean;
+  isPermanent: (no: number) => boolean;
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
@@ -20,6 +21,7 @@ export function ListMode({
   items,
   pageNumber,
   isMemorized,
+  isPermanent,
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
@@ -128,6 +130,7 @@ export function ListMode({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => {
             const memorized = isMemorized(item.no);
+            const permanent = isPermanent(item.no);
             const due = isDueReview(item.no);
             const remaining = getRemainingMs(item.no);
 
@@ -158,7 +161,13 @@ export function ListMode({
                           Review ulang
                         </span>
                       )}
-                      {memorized && (
+                      {memorized && permanent && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                          <InfinityIcon className="h-3 w-3" />
+                          Permanen
+                        </span>
+                      )}
+                      {memorized && !permanent && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                           <Clock className="h-3 w-3" />
                           {formatRemainingTime(remaining)}
@@ -203,7 +212,7 @@ export function ListMode({
                     {memorized ? (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        Sudah Hafal
+                        {permanent ? "Hafal Permanen" : "Sudah Hafal"}
                       </>
                     ) : (
                       <>

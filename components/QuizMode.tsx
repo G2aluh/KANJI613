@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Play,
@@ -25,6 +26,7 @@ interface QuizModeProps {
   items: KanjiItem[];
   pageNumber: number;
   onMarkMemorized?: (no: number) => void;
+  onActiveChange?: (active: boolean) => void;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -70,7 +72,11 @@ function generateQuestions(items: KanjiItem[], type: QuizType): QuizQuestion[] {
   });
 }
 
-export function QuizMode({ items, pageNumber }: QuizModeProps) {
+export function QuizMode({
+  items,
+  pageNumber,
+  onActiveChange,
+}: QuizModeProps) {
   const [quizType, setQuizType] = useState<QuizType>("imi");
   const [started, setStarted] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -90,9 +96,23 @@ export function QuizMode({ items, pageNumber }: QuizModeProps) {
       setWrongItems([]);
       setFinished(false);
       setStarted(true);
+      onActiveChange?.(true);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     },
-    [items, quizType]
+    [items, quizType, onActiveChange]
   );
+
+  const exitQuiz = useCallback(() => {
+    setStarted(false);
+    setFinished(false);
+    setSelectedOption(null);
+    onActiveChange?.(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [onActiveChange]);
 
   const handleSelectOption = (option: string) => {
     if (selectedOption !== null) return;
@@ -235,10 +255,10 @@ export function QuizMode({ items, pageNumber }: QuizModeProps) {
             </button>
             <button
               type="button"
-              onClick={() => setStarted(false)}
+              onClick={exitQuiz}
               className="flex h-11 flex-1 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-800/80 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
             >
-              Ganti Tipe Kuis
+              Kembali
             </button>
           </div>
         </div>
@@ -291,13 +311,27 @@ export function QuizMode({ items, pageNumber }: QuizModeProps) {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      {/* Progress */}
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-zinc-200">
-          Soal {currentIdx + 1} / {questions.length}
-        </span>
-        <span className="text-emerald-400">Skor: {score}</span>
+      {/* Focused Quiz Header */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={exitQuiz}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Keluar</span>
+        </button>
+
+        <div className="flex items-center gap-3 text-xs">
+          <span className="font-medium text-zinc-300">
+            Hal. {pageNumber} • {currentIdx + 1}/{questions.length}
+          </span>
+          <span className="rounded-lg bg-emerald-500/15 px-2 py-1 font-semibold text-emerald-400">
+            Skor {score}
+          </span>
+        </div>
       </div>
+
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
         <motion.div
           className="h-full rounded-full bg-indigo-500"
@@ -328,7 +362,7 @@ export function QuizMode({ items, pageNumber }: QuizModeProps) {
           </button>
         </div>
 
-        <div className="py-8 text-center">
+        <div className="py-6 text-center sm:py-8">
           <p className="font-jp text-5xl font-bold tracking-tight text-zinc-100 sm:text-6xl">
             {current.item.kanji}
           </p>

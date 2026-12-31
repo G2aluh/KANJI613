@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Circle, Clock, Volume2, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Clock, Infinity as InfinityIcon, Volume2, X } from "lucide-react";
 import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { KanjiItem } from "@/types/kanji";
@@ -15,6 +15,7 @@ interface SearchResultsProps {
   onClear: () => void;
   onJumpToPage: (page: number) => void;
   isMemorized: (no: number) => boolean;
+  isPermanent: (no: number) => boolean;
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
@@ -26,6 +27,7 @@ export function SearchResults({
   onClear,
   onJumpToPage,
   isMemorized,
+  isPermanent,
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
@@ -65,6 +67,7 @@ export function SearchResults({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((item) => {
             const memorized = isMemorized(item.no);
+            const permanent = isPermanent(item.no);
             const due = isDueReview(item.no);
             const remaining = getRemainingMs(item.no);
 
@@ -126,17 +129,23 @@ export function SearchResults({
                     {memorized ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Sudah Hafal
+                        {permanent ? "Hafal Permanen" : "Sudah Hafal"}
                       </>
                     ) : (
                       <>
                         <Circle className="h-3.5 w-3.5" />
-                        Tandai Hafal
+                        {due ? "Hafal Lagi" : "Tandai Hafal"}
                       </>
                     )}
                   </button>
 
-                  {memorized && (
+                  {memorized && permanent && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+                      <InfinityIcon className="h-3 w-3" />
+                      Permanen
+                    </span>
+                  )}
+                  {memorized && !permanent && (
                     <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400/90">
                       <Clock className="h-3 w-3" />
                       {formatRemainingTime(remaining)}

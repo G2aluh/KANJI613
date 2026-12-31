@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Circle,
   Clock,
+  Infinity as InfinityIcon,
   RotateCw,
   Shuffle,
   Volume2,
@@ -20,6 +21,7 @@ interface FlashcardModeProps {
   items: KanjiItem[];
   pageNumber: number;
   isMemorized: (no: number) => boolean;
+  isPermanent: (no: number) => boolean;
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
@@ -38,6 +40,7 @@ export function FlashcardMode({
   items,
   pageNumber,
   isMemorized,
+  isPermanent,
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
@@ -104,6 +107,7 @@ export function FlashcardMode({
   if (!current) return null;
 
   const memorized = isMemorized(current.no);
+  const permanent = isPermanent(current.no);
   const due = isDueReview(current.no);
   const remaining = getRemainingMs(current.no);
   const progressPct = deck.length > 0 ? Math.round(((index + 1) / deck.length) * 100) : 0;
@@ -177,7 +181,13 @@ export function FlashcardMode({
                 <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-400">
                   #{current.no}
                 </span>
-                {memorized && (
+                {memorized && permanent && (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2 py-1 text-[11px] font-medium text-emerald-300">
+                    <InfinityIcon className="h-3 w-3" />
+                    Hafal Permanen
+                  </span>
+                )}
+                {memorized && !permanent && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-300">
                     <Clock className="h-3 w-3" />
                     Hafal ({formatRemainingTime(remaining)})
@@ -270,14 +280,15 @@ export function FlashcardMode({
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-[52px_1fr_52px] gap-2.5 sm:grid-cols-3">
         <button
           type="button"
           onClick={handlePrev}
+          aria-label="Sebelumnya"
           className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
         >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Sebelumnya</span>
+          <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
+          <span className="hidden sm:inline">Sebelumnya</span>
         </button>
 
         <button
@@ -292,12 +303,12 @@ export function FlashcardMode({
           {memorized ? (
             <>
               <CheckCircle2 className="h-4 w-4" />
-              <span>Hafal</span>
+              <span>{permanent ? "Permanen" : "Hafal"}</span>
             </>
           ) : (
             <>
               <Circle className="h-4 w-4" />
-              <span>Tandai Hafal</span>
+              <span>{due ? "Hafal Lagi" : "Tandai Hafal"}</span>
             </>
           )}
         </button>
@@ -305,10 +316,11 @@ export function FlashcardMode({
         <button
           type="button"
           onClick={handleNext}
+          aria-label="Berikutnya"
           className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
         >
-          <span>Berikutnya</span>
-          <ChevronRight className="h-4 w-4" />
+          <span className="hidden sm:inline">Berikutnya</span>
+          <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
         </button>
       </div>
 
