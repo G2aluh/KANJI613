@@ -1,0 +1,340 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Clock,
+  RotateCw,
+  Shuffle,
+  Volume2,
+} from "lucide-react";
+import { formatRemainingTime } from "@/lib/kanji-data";
+import { speakJapanese } from "@/lib/speech";
+import type { KanjiItem } from "@/types/kanji";
+
+interface FlashcardModeProps {
+  items: KanjiItem[];
+  pageNumber: number;
+  isMemorized: (no: number) => boolean;
+  isDueReview: (no: number) => boolean;
+  getRemainingMs: (no: number) => number;
+  onToggleMemorized: (no: number) => void;
+}
+
+function shuffleArray<T>(list: T[]): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function FlashcardMode({
+  items,
+  pageNumber,
+  isMemorized,
+  isDueReview,
+  getRemainingMs,
+  onToggleMemorized,
+}: FlashcardModeProps) {
+  const [shuffled, setShuffled] = useState(false);
+  const [deck, setDeck] = useState<KanjiItem[]>(items);
+  const [index, setIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const current = deck[index] ?? items[0];
+
+  const handleNext = useCallback(() => {
+    if (deck.length === 0) return;
+    setIsFlipped(false);
+    setIndex((prev) => (prev + 1) % deck.length);
+  }, [deck.length]);
+
+  const handlePrev = useCallback(() => {
+    if (deck.length === 0) return;
+    setIsFlipped(false);
+    setIndex((prev) => (prev - 1 + deck.length) % deck.length);
+  }, [deck.length]);
+
+  const handleToggleShuffle = () => {
+    setShuffled((prev) => {
+      const next = !prev;
+      setDeck(next ? shuffleArray(items) : items);
+      setIndex(0);
+      setIsFlipped(false);
+      return next;
+    });
+  };
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (
+        document.activeElement?.tagName === "INPUT" ||
+        document.activeElement?.tagName === "TEXTAREA"
+      ) {
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        setIsFlipped((prev) => !prev);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key.toLowerCase() === "a" && current) {
+        e.preventDefault();
+        speakJapanese(current.kanji);
+      } else if (e.key.toLowerCase() === "h" && current) {
+        e.preventDefault();
+        onToggleMemorized(current.no);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [current, handleNext, handlePrev, onToggleMemorized]);
+
+  if (!current) return null;
+
+  const memorized = isMemorized(current.no);
+  const due = isDueReview(current.no);
+  const remaining = getRemainingMs(current.no);
+  const progressPct = deck.length > 0 ? Math.round(((index + 1) / deck.length) * 100) : 0;
+
+  return (
+    <div className="mx-auto max-w-xl space-y-5">
+      {/* Top Status Bar */}
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-zinc-200">
+            Kartu {index + 1} / {deck.length}
+          </span>
+          <span className="text-zinc-500">• Hal. {pageNumber}</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleShuffle}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            shuffled
+              ? "border-violet-500/50 bg-violet-500/15 text-violet-300"
+              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+          }`}
+        >
+          <Shuffle className="h-3.5 w-3.5" />
+          <span>{shuffled ? "Diacak" : "Acak"}</span>
+        </button>
+      </div>
+
+      {/* Deck progress bar */}
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+        <motion.div
+          className="h-full rounded-full bg-indigo-500"
+          animate={{ width: `${progressPct}%` }}
+          transition={{ duration: 0.25 }}
+        />
+      </div>
+
+      {/* 3D Flip Card */}
+      <div
+        className="perspective-1000 relative h-[320px] w-full cursor-pointer select-none sm:h-[360px]"
+        onClick={() => setIsFlipped((prev) => !prev)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") setIsFlipped((prev) => !prev);
+        }}
+        aria-label={
+          isFlipped
+            ? `Sisi belakang flashcard ${current.kanji}. Klik untuk balik ke depan.`
+            : `Sisi depan flashcard ${current.kanji}. Klik untuk lihat cara baca dan arti.`
+        }
+      >
+        <motion.div
+          className="transform-style-3d relative h-full w-full"
+          animate={{ rotateY: isFlipped ? 180 : 0 }}
+          transition={{ duration: 0.45, type: "spring", stiffness: 260, damping: 24 }}
+        >
+          {/* Front Side */}
+          <div
+            className={`backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border p-6 shadow-xl transition-colors ${
+              memorized
+                ? "border-emerald-500/40 bg-[#18181b]"
+                : due
+                ? "border-amber-500/40 bg-[#18181b]"
+                : "border-zinc-800 bg-[#18181b]"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-400">
+                  #{current.no}
+                </span>
+                {memorized && (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-300">
+                    <Clock className="h-3 w-3" />
+                    Hafal ({formatRemainingTime(remaining)})
+                  </span>
+                )}
+                {!memorized && due && (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-300">
+                    <Clock className="h-3 w-3" />
+                    Review ulang
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  speakJapanese(current.kanji);
+                }}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
+                aria-label={`Putar audio ${current.kanji}`}
+              >
+                <Volume2 className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col items-center justify-center text-center">
+              <p className="font-jp text-5xl font-bold tracking-tight text-zinc-100 sm:text-7xl">
+                {current.kanji}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Ketuk kartu untuk melihat cara baca & arti</span>
+            </div>
+          </div>
+
+          {/* Back Side */}
+          <div
+            className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border p-6 shadow-xl ${
+              memorized
+                ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-[#18181b]"
+                : "border-indigo-500/40 bg-gradient-to-b from-indigo-950/30 to-[#18181b]"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-jp rounded-lg bg-zinc-800/90 px-2.5 py-1 text-sm font-medium text-zinc-200">
+                {current.kanji}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  speakJapanese(current.kanji);
+                }}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
+                aria-label={`Putar audio ${current.kanji}`}
+              >
+                <Volume2 className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-500">
+                  Yomikata
+                </p>
+                <p className="font-jp mt-1 text-3xl font-semibold text-indigo-300 sm:text-4xl">
+                  {current.yomikata}
+                </p>
+              </div>
+              <div className="h-px w-16 bg-zinc-800" />
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-500">
+                  Arti
+                </p>
+                <p className="mt-1 text-xl font-medium text-zinc-100 sm:text-2xl">
+                  {current.imi}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Ketuk untuk kembali ke kanji</span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Controls */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          onClick={handlePrev}
+          className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          <span>Sebelumnya</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onToggleMemorized(current.no)}
+          className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl border text-sm font-medium transition-colors active:scale-[0.98] ${
+            memorized
+              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+              : "border-indigo-500/40 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
+          }`}
+        >
+          {memorized ? (
+            <>
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Hafal</span>
+            </>
+          ) : (
+            <>
+              <Circle className="h-4 w-4" />
+              <span>Tandai Hafal</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleNext}
+          className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
+        >
+          <span>Berikutnya</span>
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Keyboard hints (desktop) */}
+      <p className="hidden text-center text-[11px] text-zinc-500 sm:block">
+        Pintasan keyboard:{" "}
+        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+          Space
+        </kbd>{" "}
+        balik •{" "}
+        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+          ←
+        </kbd>{" "}
+        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+          →
+        </kbd>{" "}
+        pindah •{" "}
+        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+          A
+        </kbd>{" "}
+        audio •{" "}
+        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+          H
+        </kbd>{" "}
+        hafal
+      </p>
+    </div>
+  );
+}
