@@ -137,6 +137,7 @@ export function KanjiApp() {
                     isDueReview={isDueReview}
                     getRemainingMs={getRemainingMs}
                     onToggleMemorized={toggleMemorized}
+                    onGoToPage={setCurrentPage}
                   />
                 )}
 
@@ -149,6 +150,9 @@ export function KanjiApp() {
                     isDueReview={isDueReview}
                     getRemainingMs={getRemainingMs}
                     onToggleMemorized={toggleMemorized}
+                    onGoToPage={setCurrentPage}
+                    onGoToQuiz={() => handleChangeMode("quiz")}
+                    onGoToList={() => handleChangeMode("list")}
                   />
                 )}
 

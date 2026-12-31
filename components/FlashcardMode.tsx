@@ -1,19 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
   Clock,
   Infinity as InfinityIcon,
+  LayoutGrid,
   RotateCw,
   Shuffle,
+  Trophy,
   Volume2,
 } from "lucide-react";
-import { formatRemainingTime } from "@/lib/kanji-data";
+import { allKanjiPages, formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { KanjiItem } from "@/types/kanji";
 
@@ -25,6 +28,9 @@ interface FlashcardModeProps {
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
+  onGoToPage?: (page: number) => void;
+  onGoToQuiz?: () => void;
+  onGoToList?: () => void;
 }
 
 function shuffleArray<T>(list: T[]): T[] {
@@ -44,13 +50,42 @@ export function FlashcardMode({
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
+  onGoToPage,
+  onGoToQuiz,
+  onGoToList,
 }: FlashcardModeProps) {
   const [shuffled, setShuffled] = useState(false);
-  const [deck, setDeck] = useState<KanjiItem[]>(items);
+  const [shuffleOrder, setShuffleOrder] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const current = deck[index] ?? items[0];
+  // Exclude all currently memorized kanji (both permanent and active 60m cooldown)
+  // Items in their 60m window reappear automatically once due for review.
+  const availableItems = useMemo(
+    () => items.filter((item) => !isMemorized(item.no)),
+    [items, isMemorized]
+  );
+
+  const hiddenPermanentCount = useMemo(
+    () => items.filter((item) => isPermanent(item.no)).length,
+    [items, isPermanent]
+  );
+  const hiddenCooldownCount =
+    items.length - availableItems.length - hiddenPermanentCount;
+  const allPermanent = items.length > 0 && hiddenPermanentCount === items.length;
+
+  const deck = useMemo(() => {
+    if (!shuffled || shuffleOrder.length === 0) {
+      return availableItems;
+    }
+    const orderMap = new Map(shuffleOrder.map((no, i) => [no, i]));
+    return [...availableItems].sort(
+      (a, b) => (orderMap.get(a.no) ?? 9999) - (orderMap.get(b.no) ?? 9999)
+    );
+  }, [availableItems, shuffled, shuffleOrder]);
+
+  const safeIndex = deck.length > 0 ? Math.min(index, deck.length - 1) : 0;
+  const current = deck[safeIndex];
 
   const handleNext = useCallback(() => {
     if (deck.length === 0) return;
@@ -67,7 +102,11 @@ export function FlashcardMode({
   const handleToggleShuffle = () => {
     setShuffled((prev) => {
       const next = !prev;
-      setDeck(next ? shuffleArray(items) : items);
+      if (next) {
+        setShuffleOrder(shuffleArray(availableItems.map((item) => item.no)));
+      } else {
+        setShuffleOrder([]);
+      }
       setIndex(0);
       setIsFlipped(false);
       return next;
@@ -78,6 +117,7 @@ export function FlashcardMode({
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (
+        !current ||
         document.activeElement?.tagName === "INPUT" ||
         document.activeElement?.tagName === "TEXTAREA"
       ) {
@@ -92,10 +132,10 @@ export function FlashcardMode({
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         handlePrev();
-      } else if (e.key.toLowerCase() === "a" && current) {
+      } else if (e.key.toLowerCase() === "a") {
         e.preventDefault();
         speakJapanese(current.yomikata);
-      } else if (e.key.toLowerCase() === "h" && current) {
+      } else if (e.key.toLowerCase() === "h") {
         e.preventDefault();
         onToggleMemorized(current.no);
       }
@@ -104,23 +144,155 @@ export function FlashcardMode({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [current, handleNext, handlePrev, onToggleMemorized]);
 
-  if (!current) return null;
+  // All kanji in this page are memorized (permanent or cooling down for 60m)!
+  if (deck.length === 0) {
+    const hasNextPage = pageNumber < allKanjiPages.length;
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.25 }}
+        className={`mx-auto max-w-lg rounded-3xl border bg-gradient-to-b to-[#18181b] p-6 text-center shadow-xl sm:p-8 ${
+          allPermanent
+            ? "border-sky-500/40 from-sky-950/35"
+            : "border-emerald-500/40 from-emerald-950/35"
+        }`}
+      >
+        <div
+          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ring-1 ${
+            allPermanent
+              ? "bg-sky-500/15 text-sky-400 ring-sky-500/35"
+              : "bg-emerald-500/15 text-emerald-400 ring-emerald-500/35"
+          }`}
+        >
+          <Trophy className="h-8 w-8" />
+        </div>
+
+        <span
+          className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
+            allPermanent
+              ? "bg-sky-500/15 text-sky-300 ring-sky-500/25"
+              : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/25"
+          }`}
+        >
+          {allPermanent ? (
+            <>
+              <InfinityIcon className="h-3.5 w-3.5" />
+              Hafal Permanen
+            </>
+          ) : (
+            <>
+              <Clock className="h-3.5 w-3.5" />
+              {hiddenCooldownCount} menunggu review 1 jam
+            </>
+          )}
+        </span>
+
+        <h2 className="mt-3 text-xl font-bold text-zinc-100 sm:text-2xl">
+          {allPermanent
+            ? `Halaman ${pageNumber} Sudah Dihafal Permanen!`
+            : `Halaman ${pageNumber} Sudah Dihafal!`}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+          {allPermanent ? (
+            <>
+              Luar biasa! Seluruh{" "}
+              <span className="font-semibold text-sky-300">
+                {items.length} kanji
+              </span>{" "}
+              di halaman ini sudah hafal permanen sehingga tidak muncul lagi di
+              flashcard.
+            </>
+          ) : (
+            <>
+              Semua{" "}
+              <span className="font-semibold text-emerald-300">
+                {items.length} kanji
+              </span>{" "}
+              sudah dihafal (
+              <span className="font-medium text-sky-300">
+                {hiddenPermanentCount} permanen
+              </span>
+              ,{" "}
+              <span className="font-medium text-emerald-300">
+                {hiddenCooldownCount} menunggu review
+              </span>
+              ). Kanji sementara akan otomatis muncul kembali di flashcard
+              setelah 60 menit.
+            </>
+          )}
+        </p>
+
+        <div className="mt-6 flex flex-col gap-2.5">
+          {hasNextPage && onGoToPage && (
+            <button
+              type="button"
+              onClick={() => onGoToPage(pageNumber + 1)}
+              className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-white transition-colors active:scale-[0.98] ${
+                allPermanent
+                  ? "bg-sky-600 hover:bg-sky-500"
+                  : "bg-emerald-600 hover:bg-emerald-500"
+              }`}
+            >
+              <span>Lanjut ke Halaman {pageNumber + 1}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {onGoToQuiz && (
+              <button
+                type="button"
+                onClick={onGoToQuiz}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-sm font-medium text-indigo-200 transition-colors hover:bg-indigo-500/25"
+              >
+                <Trophy className="h-4 w-4" />
+                <span>Uji di Kuis</span>
+              </button>
+            )}
+            {onGoToList && (
+              <button
+                type="button"
+                onClick={onGoToList}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/80 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              >
+                <LayoutGrid className="h-4 w-4" />
+                <span>Lihat Daftar</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   const memorized = isMemorized(current.no);
-  const permanent = isPermanent(current.no);
   const due = isDueReview(current.no);
   const remaining = getRemainingMs(current.no);
-  const progressPct = deck.length > 0 ? Math.round(((index + 1) / deck.length) * 100) : 0;
+  const progressPct = Math.round(((safeIndex + 1) / deck.length) * 100);
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
       {/* Top Status Bar */}
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-zinc-200">
-            Kartu {index + 1} / {deck.length}
+            Kartu {safeIndex + 1} / {deck.length}
           </span>
           <span className="text-zinc-500">• Hal. {pageNumber}</span>
+          {hiddenCooldownCount > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+              <Clock className="h-3 w-3" />
+              {hiddenCooldownCount} hafal disembunyikan
+            </span>
+          )}
+          {hiddenPermanentCount > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+              <InfinityIcon className="h-3 w-3" />
+              {hiddenPermanentCount} permanen
+            </span>
+          )}
         </div>
 
         <button
@@ -181,13 +353,7 @@ export function FlashcardMode({
                 <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-400">
                   #{current.no}
                 </span>
-                {memorized && permanent && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2 py-1 text-[11px] font-medium text-emerald-300">
-                    <InfinityIcon className="h-3 w-3" />
-                    Hafal Permanen
-                  </span>
-                )}
-                {memorized && !permanent && (
+                {memorized && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-300">
                     <Clock className="h-3 w-3" />
                     Hafal ({formatRemainingTime(remaining)})
@@ -303,7 +469,7 @@ export function FlashcardMode({
           {memorized ? (
             <>
               <CheckCircle2 className="h-4 w-4" />
-              <span>{permanent ? "Permanen" : "Hafal"}</span>
+              <span>Hafal</span>
             </>
           ) : (
             <>

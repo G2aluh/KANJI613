@@ -75,7 +75,9 @@ export function SearchResults({
               <div
                 key={item.no}
                 className={`flex flex-col justify-between rounded-2xl border p-4 transition-colors ${
-                  memorized
+                  permanent
+                    ? "border-sky-500/35 bg-sky-500/[0.06]"
+                    : memorized
                     ? "border-emerald-500/35 bg-emerald-500/[0.06]"
                     : due
                     ? "border-amber-500/35 bg-amber-500/[0.05]"
@@ -121,7 +123,9 @@ export function SearchResults({
                     type="button"
                     onClick={() => onToggleMemorized(item.no)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      memorized
+                      permanent
+                        ? "bg-sky-500/15 text-sky-300 hover:bg-sky-500/25"
+                        : memorized
                         ? "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
                         : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
                     }`}
@@ -140,7 +144,7 @@ export function SearchResults({
                   </button>
 
                   {memorized && permanent && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-sky-400">
                       <InfinityIcon className="h-3 w-3" />
                       Permanen
                     </span>

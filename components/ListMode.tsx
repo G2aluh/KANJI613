@@ -2,8 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Circle, Clock, Infinity as InfinityIcon, Sparkles, Volume2 } from "lucide-react";
-import { formatRemainingTime } from "@/lib/kanji-data";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Infinity as InfinityIcon,
+  Sparkles,
+  Trophy,
+  Volume2,
+} from "lucide-react";
+import { allKanjiPages, formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { KanjiItem, ListFilter } from "@/types/kanji";
 
@@ -15,6 +24,7 @@ interface ListModeProps {
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
+  onGoToPage?: (page: number) => void;
 }
 
 export function ListMode({
@@ -25,18 +35,25 @@ export function ListMode({
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
+  onGoToPage,
 }: ListModeProps) {
   const [filter, setFilter] = useState<ListFilter>("all");
 
   const counts = useMemo(() => {
     let memorized = 0;
     let unmemorized = 0;
+    let permanent = 0;
     for (const item of items) {
       if (isMemorized(item.no)) memorized += 1;
       else unmemorized += 1;
+      if (isPermanent(item.no)) permanent += 1;
     }
-    return { all: items.length, unmemorized, memorized };
-  }, [items, isMemorized]);
+    return { all: items.length, unmemorized, memorized, permanent };
+  }, [items, isMemorized, isPermanent]);
+
+  const allMemorized = items.length > 0 && counts.memorized === items.length;
+  const allPermanent = items.length > 0 && counts.permanent === items.length;
+  const hasNextPage = pageNumber < allKanjiPages.length;
 
   const filteredItems = useMemo(() => {
     if (filter === "memorized") {
@@ -61,6 +78,62 @@ export function ListMode({
 
   return (
     <div className="space-y-4">
+      {/* Page Completed Banner */}
+      {allMemorized && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`flex flex-col gap-3 rounded-2xl border bg-gradient-to-r to-zinc-900/60 p-4 sm:flex-row sm:items-center sm:justify-between ${
+            allPermanent
+              ? "border-sky-500/40 from-sky-950/40 via-sky-900/20"
+              : "border-emerald-500/40 from-emerald-950/40 via-emerald-900/20"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                allPermanent
+                  ? "bg-sky-500/15 text-sky-400 ring-sky-500/30"
+                  : "bg-emerald-500/15 text-emerald-400 ring-emerald-500/30"
+              }`}
+            >
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div>
+              <p
+                className={`text-sm font-semibold ${
+                  allPermanent ? "text-sky-200" : "text-emerald-200"
+                }`}
+              >
+                {allPermanent
+                  ? `Halaman ${pageNumber} Sudah Dihafal Permanen!`
+                  : `Halaman ${pageNumber} Sudah Dihafal!`}
+              </p>
+              <p className="text-xs text-zinc-400">
+                {allPermanent
+                  ? `Seluruh ${items.length} kanji di halaman ini sudah hafal permanen.`
+                  : `Semua ${items.length} kanji sudah ditandai hafal. Kanji sementara akan muncul lagi setelah 1 jam.`}
+              </p>
+            </div>
+          </div>
+
+          {hasNextPage && onGoToPage && (
+            <button
+              type="button"
+              onClick={() => onGoToPage(pageNumber + 1)}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition-colors sm:text-sm ${
+                allPermanent
+                  ? "bg-sky-600 hover:bg-sky-500"
+                  : "bg-emerald-600 hover:bg-emerald-500"
+              }`}
+            >
+              <span>Halaman {pageNumber + 1}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
+        </motion.div>
+      )}
+
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -141,7 +214,9 @@ export function ListMode({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, delay: Math.min(idx * 0.015, 0.25) }}
                 className={`group flex flex-col justify-between rounded-2xl border p-4 transition-all ${
-                  memorized
+                  permanent
+                    ? "border-sky-500/35 bg-sky-500/[0.06]"
+                    : memorized
                     ? "border-emerald-500/35 bg-emerald-500/[0.06]"
                     : due
                     ? "border-amber-500/35 bg-amber-500/[0.05]"
@@ -162,7 +237,7 @@ export function ListMode({
                         </span>
                       )}
                       {memorized && permanent && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/20 px-2 py-0.5 text-[11px] font-medium text-sky-300">
                           <InfinityIcon className="h-3 w-3" />
                           Permanen
                         </span>
@@ -204,7 +279,9 @@ export function ListMode({
                     type="button"
                     onClick={() => onToggleMemorized(item.no)}
                     className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-medium transition-all active:scale-[0.98] sm:text-sm ${
-                      memorized
+                      permanent
+                        ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30 hover:bg-sky-500/25"
+                        : memorized
                         ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25"
                         : "bg-zinc-800/90 text-zinc-200 hover:bg-indigo-500/20 hover:text-indigo-200 hover:ring-1 hover:ring-indigo-500/40"
                     }`}
