@@ -287,9 +287,9 @@ export function QuizMode({
                   </div>
                   <button
                     type="button"
-                    onClick={() => speakJapanese(item.kanji)}
+                    onClick={() => speakJapanese(item.yomikata)}
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:text-indigo-300"
-                    aria-label={`Putar audio ${item.kanji}`}
+                    aria-label={`Putar audio ${item.kanji} (${item.yomikata})`}
                   >
                     <Volume2 className="h-4 w-4" />
                   </button>
@@ -354,9 +354,9 @@ export function QuizMode({
           </span>
           <button
             type="button"
-            onClick={() => speakJapanese(current.item.kanji)}
+            onClick={() => speakJapanese(current.item.yomikata)}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:border-indigo-500/40 hover:text-indigo-300"
-            aria-label={`Putar audio ${current.item.kanji}`}
+            aria-label={`Putar audio ${current.item.kanji} (${current.item.yomikata})`}
           >
             <Volume2 className="h-4 w-4" />
           </button>

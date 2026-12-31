@@ -177,10 +177,10 @@ export function ListMode({
 
                     <button
                       type="button"
-                      onClick={() => speakJapanese(item.kanji)}
+                      onClick={() => speakJapanese(item.yomikata)}
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 transition-colors hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-300 active:scale-95"
-                      title={`Putar pengucapan ${item.kanji}`}
-                      aria-label={`Putar pengucapan ${item.kanji}`}
+                      title={`Putar pengucapan ${item.kanji} (${item.yomikata})`}
+                      aria-label={`Putar pengucapan ${item.kanji} (${item.yomikata})`}
                     >
                       <Volume2 className="h-4 w-4" />
                     </button>

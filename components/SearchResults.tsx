@@ -99,9 +99,9 @@ export function SearchResults({
                     </div>
                     <button
                       type="button"
-                      onClick={() => speakJapanese(item.kanji)}
+                      onClick={() => speakJapanese(item.yomikata)}
                       className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950/60 text-zinc-400 transition-colors hover:border-indigo-500/40 hover:text-indigo-300"
-                      aria-label={`Putar audio ${item.kanji}`}
+                      aria-label={`Putar audio ${item.kanji} (${item.yomikata})`}
                     >
                       <Volume2 className="h-4 w-4" />
                     </button>

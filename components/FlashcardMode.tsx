@@ -94,7 +94,7 @@ export function FlashcardMode({
         handlePrev();
       } else if (e.key.toLowerCase() === "a" && current) {
         e.preventDefault();
-        speakJapanese(current.kanji);
+        speakJapanese(current.yomikata);
       } else if (e.key.toLowerCase() === "h" && current) {
         e.preventDefault();
         onToggleMemorized(current.no);
@@ -205,10 +205,10 @@ export function FlashcardMode({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  speakJapanese(current.kanji);
+                  speakJapanese(current.yomikata);
                 }}
                 className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
-                aria-label={`Putar audio ${current.kanji}`}
+                aria-label={`Putar audio ${current.kanji} (${current.yomikata})`}
               >
                 <Volume2 className="h-5 w-5" />
               </button>
@@ -242,10 +242,10 @@ export function FlashcardMode({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  speakJapanese(current.kanji);
+                  speakJapanese(current.yomikata);
                 }}
                 className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
-                aria-label={`Putar audio ${current.kanji}`}
+                aria-label={`Putar audio ${current.kanji} (${current.yomikata})`}
               >
                 <Volume2 className="h-5 w-5" />
               </button>
