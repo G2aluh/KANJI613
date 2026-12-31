@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { allKanjiItems, getPageItems, ONE_HOUR_MS } from "@/lib/kanji-data";
-import type { KanjiProgressEntry, MemorizedMap } from "@/types/kanji";
+import { getLevelConfig, LEVEL_ORDER, LEVELS, ONE_HOUR_MS } from "@/lib/kanji-data";
+import type { KanjiProgressEntry, LevelId, MemorizedMap } from "@/types/kanji";
 
-const STORAGE_KEY = "kanji-613-progress-v2";
-const STORAGE_EVENT = "kanji-progress-change";
+const STORAGE_EVENT = "shikashi-progress-change";
 
 function parseStoredProgress(raw: string | null): MemorizedMap {
   if (!raw) return {};
@@ -24,7 +23,6 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
       for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
         const numKey = Number(k);
         if (!Number.isFinite(numKey)) continue;
-        // Backwards compatibility with older numeric timestamp format
         if (typeof v === "number" && Number.isFinite(v)) {
           map[numKey] = { at: v, permanent: false };
         } else if (v && typeof v === "object") {
@@ -45,6 +43,21 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
   return {};
 }
 
+function readLevelRaw(levelId: LevelId): string | null {
+  try {
+    const config = LEVELS[levelId];
+    const current = window.localStorage.getItem(config.storageKey);
+    if (current !== null) return current;
+    // One-time seamless read from legacy JFT key
+    if (config.legacyStorageKey) {
+      return window.localStorage.getItem(config.legacyStorageKey);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function subscribeStorage(callback: () => void): () => void {
   window.addEventListener("storage", callback);
   window.addEventListener(STORAGE_EVENT, callback);
@@ -54,21 +67,67 @@ function subscribeStorage(callback: () => void): () => void {
   };
 }
 
-function getStorageSnapshot(): string | null {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
 function getServerSnapshot(): string | null {
   return null;
 }
 
 const emptySubscribe = () => () => {};
 
-export function useKanjiProgress() {
+function computeStats(
+  levelId: LevelId,
+  map: MemorizedMap,
+  now: number
+): { total: number; memorized: number; permanent: number; due: number } {
+  const items = LEVELS[levelId].allItems;
+  let memorized = 0;
+  let permanent = 0;
+  let due = 0;
+  for (const item of items) {
+    const entry = map[item.no];
+    if (!entry) continue;
+    if (entry.permanent) {
+      memorized += 1;
+      permanent += 1;
+      continue;
+    }
+    const current = now || entry.at;
+    if (current - entry.at < ONE_HOUR_MS) memorized += 1;
+    else due += 1;
+  }
+  return { total: items.length, memorized, permanent, due };
+}
+
+export function clearLevelStorage(levelId: LevelId): void {
+  try {
+    const config = LEVELS[levelId];
+    window.localStorage.setItem(config.storageKey, JSON.stringify({}));
+    if (config.legacyStorageKey) {
+      window.localStorage.removeItem(config.legacyStorageKey);
+    }
+    window.dispatchEvent(new Event(STORAGE_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearAllLevelsStorage(): void {
+  try {
+    for (const id of LEVEL_ORDER) {
+      const config = LEVELS[id];
+      window.localStorage.setItem(config.storageKey, JSON.stringify({}));
+      if (config.legacyStorageKey) {
+        window.localStorage.removeItem(config.legacyStorageKey);
+      }
+    }
+    window.dispatchEvent(new Event(STORAGE_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function useKanjiProgress(levelId: LevelId) {
+  const config = getLevelConfig(levelId);
+
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -77,7 +136,7 @@ export function useKanjiProgress() {
 
   const rawStorage = useSyncExternalStore(
     subscribeStorage,
-    getStorageSnapshot,
+    () => readLevelRaw(levelId),
     getServerSnapshot
   );
 
@@ -85,8 +144,6 @@ export function useKanjiProgress() {
 
   const [now, setNow] = useState<number>(() => 0);
 
-  // Sync clock on client mount via timer callback and refresh every 30s
-  // so 1-hour expiry timers update automatically.
   useEffect(() => {
     if (!mounted) return;
     const initTimer = window.setTimeout(() => {
@@ -101,14 +158,20 @@ export function useKanjiProgress() {
     };
   }, [mounted]);
 
-  const persist = useCallback((next: MemorizedMap) => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      window.dispatchEvent(new Event(STORAGE_EVENT));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, []);
+  const persist = useCallback(
+    (next: MemorizedMap) => {
+      try {
+        window.localStorage.setItem(config.storageKey, JSON.stringify(next));
+        if (config.legacyStorageKey) {
+          window.localStorage.removeItem(config.legacyStorageKey);
+        }
+        window.dispatchEvent(new Event(STORAGE_EVENT));
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    [config.storageKey, config.legacyStorageKey]
+  );
 
   const isPermanent = useCallback(
     (no: number): boolean => {
@@ -160,7 +223,7 @@ export function useKanjiProgress() {
       const next: MemorizedMap = { ...memorizedMap };
 
       if (!entry) {
-        // First time memorized -> temporary for 1 hour
+        // First time memorized -> temporary for 60 minutes
         next[no] = { at: current, permanent: false };
       } else if (entry.permanent) {
         // Unmark permanent memorized
@@ -169,7 +232,7 @@ export function useKanjiProgress() {
         // Marked memorized a 2nd time after review -> PERMANENT!
         next[no] = { at: current, permanent: true };
       } else {
-        // Currently within 1-hour window -> unmark
+        // Currently within 60-minute window -> unmark
         delete next[no];
       }
 
@@ -191,59 +254,54 @@ export function useKanjiProgress() {
     [memorizedMap, persist]
   );
 
-  const unmarkMemorized = useCallback(
-    (no: number) => {
-      if (!(no in memorizedMap)) return;
-      const next: MemorizedMap = { ...memorizedMap };
-      delete next[no];
-      persist(next);
-    },
-    [memorizedMap, persist]
-  );
-
   const resetProgress = useCallback(() => {
-    persist({});
-  }, [persist]);
+    clearLevelStorage(levelId);
+  }, [levelId]);
 
-  const { totalMemorized, totalDueReview } = useMemo(() => {
-    if (!mounted) return { totalMemorized: 0, totalDueReview: 0 };
-    let mem = 0;
-    let due = 0;
-    for (const item of allKanjiItems) {
-      const entry = memorizedMap[item.no];
-      if (!entry) continue;
-      if (entry.permanent) {
-        mem += 1;
-        continue;
-      }
-      const current = now || entry.at;
-      if (current - entry.at < ONE_HOUR_MS) mem += 1;
-      else due += 1;
+  const resetAllLevels = useCallback(() => {
+    clearAllLevelsStorage();
+  }, []);
+
+  const stats = useMemo(() => {
+    if (!mounted) {
+      return {
+        totalMemorized: 0,
+        totalPermanent: 0,
+        totalDueReview: 0,
+      };
     }
-    return { totalMemorized: mem, totalDueReview: due };
-  }, [memorizedMap, mounted, now]);
+    const s = computeStats(levelId, memorizedMap, now);
+    return {
+      totalMemorized: s.memorized,
+      totalPermanent: s.permanent,
+      totalDueReview: s.due,
+    };
+  }, [levelId, memorizedMap, mounted, now]);
 
   const getPageStats = useCallback(
     (pageNumber: number) => {
-      const items = getPageItems(pageNumber);
+      const found = config.pages.find((p) => p.page === pageNumber);
+      const items = found ? found.items : [];
       const total = items.length;
-      if (!mounted) return { total, memorized: 0, due: 0 };
+      if (!mounted) return { total, memorized: 0, permanent: 0, due: 0 };
       let memorized = 0;
+      let permanent = 0;
       let due = 0;
       for (const item of items) {
         const entry = memorizedMap[item.no];
         if (!entry) continue;
         if (entry.permanent) {
           memorized += 1;
+          permanent += 1;
           continue;
         }
         const current = now || entry.at;
         if (current - entry.at < ONE_HOUR_MS) memorized += 1;
         else due += 1;
       }
-      return { total, memorized, due };
+      return { total, memorized, permanent, due };
     },
-    [memorizedMap, mounted, now]
+    [config.pages, memorizedMap, mounted, now]
   );
 
   return {
@@ -255,10 +313,77 @@ export function useKanjiProgress() {
     getRemainingMs,
     toggleMemorized,
     markMemorized,
-    unmarkMemorized,
     resetProgress,
-    totalMemorized,
-    totalDueReview,
+    resetAllLevels,
+    totalMemorized: stats.totalMemorized,
+    totalPermanent: stats.totalPermanent,
+    totalDueReview: stats.totalDueReview,
     getPageStats,
+  };
+}
+
+/** Reads summary stats for all 3 decks (used on Home page & Level Picker). */
+export function useAllLevelsProgress() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  const rawJft = useSyncExternalStore(
+    subscribeStorage,
+    () => readLevelRaw("jft"),
+    getServerSnapshot
+  );
+  const rawN5 = useSyncExternalStore(
+    subscribeStorage,
+    () => readLevelRaw("n5"),
+    getServerSnapshot
+  );
+  const rawN4 = useSyncExternalStore(
+    subscribeStorage,
+    () => readLevelRaw("n4"),
+    getServerSnapshot
+  );
+
+  const [now, setNow] = useState<number>(() => 0);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const initTimer = window.setTimeout(() => setNow(Date.now()), 0);
+    const interval = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(interval);
+    };
+  }, [mounted]);
+
+  const byLevel = useMemo(() => {
+    if (!mounted) {
+      return {
+        jft: { total: LEVELS.jft.totalItems, memorized: 0, permanent: 0, due: 0 },
+        n5: { total: LEVELS.n5.totalItems, memorized: 0, permanent: 0, due: 0 },
+        n4: { total: LEVELS.n4.totalItems, memorized: 0, permanent: 0, due: 0 },
+      };
+    }
+    return {
+      jft: computeStats("jft", parseStoredProgress(rawJft), now),
+      n5: computeStats("n5", parseStoredProgress(rawN5), now),
+      n4: computeStats("n4", parseStoredProgress(rawN4), now),
+    };
+  }, [mounted, rawJft, rawN5, rawN4, now]);
+
+  const grandTotalMemorized =
+    byLevel.jft.memorized + byLevel.n5.memorized + byLevel.n4.memorized;
+  const grandTotalPermanent =
+    byLevel.jft.permanent + byLevel.n5.permanent + byLevel.n4.permanent;
+  const grandTotalDue = byLevel.jft.due + byLevel.n5.due + byLevel.n4.due;
+
+  return {
+    mounted,
+    byLevel,
+    grandTotalMemorized,
+    grandTotalPermanent,
+    grandTotalDue,
   };
 }

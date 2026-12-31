@@ -1,5 +1,5 @@
-import { KanjiApp } from "@/components/KanjiApp";
+import { HomePageClient } from "@/components/HomePageClient";
 
 export default function HomePage() {
-  return <KanjiApp />;
+  return <HomePageClient />;
 }

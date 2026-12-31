@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -16,12 +16,13 @@ import {
   Trophy,
   Volume2,
 } from "lucide-react";
-import { allKanjiPages, formatRemainingTime } from "@/lib/kanji-data";
+import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
-import type { KanjiItem } from "@/types/kanji";
+import type { LevelConfig, NormalizedKanjiItem } from "@/types/kanji";
 
 interface FlashcardModeProps {
-  items: KanjiItem[];
+  level: LevelConfig;
+  items: NormalizedKanjiItem[];
   pageNumber: number;
   isMemorized: (no: number) => boolean;
   isPermanent: (no: number) => boolean;
@@ -43,6 +44,7 @@ function shuffleArray<T>(list: T[]): T[] {
 }
 
 export function FlashcardMode({
+  level,
   items,
   pageNumber,
   isMemorized,
@@ -60,7 +62,6 @@ export function FlashcardMode({
   const [isFlipped, setIsFlipped] = useState(false);
 
   // Exclude all currently memorized kanji (both permanent and active 60m cooldown)
-  // Items in their 60m window reappear automatically once due for review.
   const availableItems = useMemo(
     () => items.filter((item) => !isMemorized(item.no)),
     [items, isMemorized]
@@ -113,7 +114,6 @@ export function FlashcardMode({
     });
   };
 
-  // Keyboard shortcuts
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (
@@ -134,7 +134,7 @@ export function FlashcardMode({
         handlePrev();
       } else if (e.key.toLowerCase() === "a") {
         e.preventDefault();
-        speakJapanese(current.yomikata);
+        speakJapanese(current.primaryReading);
       } else if (e.key.toLowerCase() === "h") {
         e.preventDefault();
         onToggleMemorized(current.no);
@@ -144,19 +144,17 @@ export function FlashcardMode({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [current, handleNext, handlePrev, onToggleMemorized]);
 
-  // All kanji in this page are memorized (permanent or cooling down for 60m)!
+  // All kanji in this page are memorized!
   if (deck.length === 0) {
-    const hasNextPage = pageNumber < allKanjiPages.length;
+    const hasNextPage = pageNumber < level.totalPages;
 
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        className={`mx-auto max-w-lg rounded-3xl border bg-gradient-to-b to-[#18181b] p-6 text-center shadow-xl sm:p-8 ${
-          allPermanent
-            ? "border-sky-500/40 from-sky-950/35"
-            : "border-emerald-500/40 from-emerald-950/35"
+        className={`clay-surface mx-auto max-w-lg rounded-[32px] border p-6 text-center sm:p-8 ${
+          allPermanent ? "border-sky-500/45" : "border-emerald-500/45"
         }`}
       >
         <div
@@ -170,7 +168,7 @@ export function FlashcardMode({
         </div>
 
         <span
-          className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
+          className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ${
             allPermanent
               ? "bg-sky-500/15 text-sky-300 ring-sky-500/25"
               : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/25"
@@ -189,16 +187,16 @@ export function FlashcardMode({
           )}
         </span>
 
-        <h2 className="mt-3 text-xl font-bold text-zinc-100 sm:text-2xl">
+        <h2 className="mt-3 text-xl font-extrabold text-[#F4F2FA] sm:text-2xl">
           {allPermanent
             ? `Halaman ${pageNumber} Sudah Dihafal Permanen!`
             : `Halaman ${pageNumber} Sudah Dihafal!`}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+        <p className="mt-2 text-sm leading-relaxed text-[#9A94B0]">
           {allPermanent ? (
             <>
               Luar biasa! Seluruh{" "}
-              <span className="font-semibold text-sky-300">
+              <span className="font-bold text-sky-300">
                 {items.length} kanji
               </span>{" "}
               di halaman ini sudah hafal permanen sehingga tidak muncul lagi di
@@ -207,15 +205,15 @@ export function FlashcardMode({
           ) : (
             <>
               Semua{" "}
-              <span className="font-semibold text-emerald-300">
+              <span className="font-bold text-emerald-300">
                 {items.length} kanji
               </span>{" "}
               sudah dihafal (
-              <span className="font-medium text-sky-300">
+              <span className="font-bold text-sky-300">
                 {hiddenPermanentCount} permanen
               </span>
               ,{" "}
-              <span className="font-medium text-emerald-300">
+              <span className="font-bold text-emerald-300">
                 {hiddenCooldownCount} menunggu review
               </span>
               ). Kanji sementara akan otomatis muncul kembali di flashcard
@@ -229,10 +227,10 @@ export function FlashcardMode({
             <button
               type="button"
               onClick={() => onGoToPage(pageNumber + 1)}
-              className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-white transition-colors active:scale-[0.98] ${
+              className={`clay-pressable flex h-12 w-full items-center justify-center gap-2 rounded-[18px] text-sm font-extrabold text-white ${
                 allPermanent
-                  ? "bg-sky-600 hover:bg-sky-500"
-                  : "bg-emerald-600 hover:bg-emerald-500"
+                  ? "bg-sky-600"
+                  : "bg-emerald-600"
               }`}
             >
               <span>Lanjut ke Halaman {pageNumber + 1}</span>
@@ -245,7 +243,12 @@ export function FlashcardMode({
               <button
                 type="button"
                 onClick={onGoToQuiz}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-sm font-medium text-indigo-200 transition-colors hover:bg-indigo-500/25"
+                className="clay-pressable flex h-11 items-center justify-center gap-2 rounded-[18px] text-sm font-bold text-white"
+                style={{
+                  background: level.accentBarStyle,
+                  boxShadow:
+                    "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+                }}
               >
                 <Trophy className="h-4 w-4" />
                 <span>Uji di Kuis</span>
@@ -255,7 +258,7 @@ export function FlashcardMode({
               <button
                 type="button"
                 onClick={onGoToList}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/80 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                className="clay-elevated clay-pressable flex h-11 items-center justify-center gap-2 rounded-[18px] text-sm font-bold text-[#F4F2FA]"
               >
                 <LayoutGrid className="h-4 w-4" />
                 <span>Lihat Daftar</span>
@@ -277,18 +280,18 @@ export function FlashcardMode({
       {/* Top Status Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-zinc-200">
+          <span className="font-extrabold text-[#F4F2FA]">
             Kartu {safeIndex + 1} / {deck.length}
           </span>
-          <span className="text-zinc-500">• Hal. {pageNumber}</span>
+          <span className="text-[#9A94B0]">• Hal. {pageNumber}</span>
           {hiddenCooldownCount > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
               <Clock className="h-3 w-3" />
               {hiddenCooldownCount} hafal disembunyikan
             </span>
           )}
           {hiddenPermanentCount > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
               <InfinityIcon className="h-3 w-3" />
               {hiddenPermanentCount} permanen
             </span>
@@ -298,21 +301,31 @@ export function FlashcardMode({
         <button
           type="button"
           onClick={handleToggleShuffle}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`clay-pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors ${
             shuffled
-              ? "border-violet-500/50 bg-violet-500/15 text-violet-300"
-              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+              ? "text-white"
+              : "clay-elevated text-[#9A94B0]"
           }`}
+          style={
+            shuffled
+              ? {
+                  background: level.accentBarStyle,
+                  boxShadow:
+                    "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+                }
+              : undefined
+          }
         >
           <Shuffle className="h-3.5 w-3.5" />
           <span>{shuffled ? "Diacak" : "Acak"}</span>
         </button>
       </div>
 
-      {/* Deck progress bar */}
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+      {/* Inset Progress Bar */}
+      <div className="clay-inset h-2 w-full overflow-hidden rounded-full p-0.5">
         <motion.div
-          className="h-full rounded-full bg-indigo-500"
+          className="h-full rounded-full"
+          style={{ background: level.accentBarStyle }}
           animate={{ width: `${progressPct}%` }}
           transition={{ duration: 0.25 }}
         />
@@ -320,7 +333,7 @@ export function FlashcardMode({
 
       {/* 3D Flip Card */}
       <div
-        className="perspective-1000 relative h-[320px] w-full cursor-pointer select-none sm:h-[360px]"
+        className="perspective-1000 relative h-[335px] w-full cursor-pointer select-none sm:h-[380px]"
         onClick={() => setIsFlipped((prev) => !prev)}
         role="button"
         tabIndex={0}
@@ -340,27 +353,27 @@ export function FlashcardMode({
         >
           {/* Front Side */}
           <div
-            className={`backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border p-6 shadow-xl transition-colors ${
+            className={`clay-surface backface-hidden absolute inset-0 flex flex-col justify-between rounded-[34px] p-6 ${
               memorized
-                ? "border-emerald-500/40 bg-[#18181b]"
+                ? "border border-emerald-500/45"
                 : due
-                ? "border-amber-500/40 bg-[#18181b]"
-                : "border-zinc-800 bg-[#18181b]"
+                ? "border border-amber-500/45"
+                : ""
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-400">
+                <span className="clay-inset rounded-full px-3 py-1 text-xs font-bold text-[#9A94B0]">
                   #{current.no}
                 </span>
                 {memorized && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
                     <Clock className="h-3 w-3" />
                     Hafal ({formatRemainingTime(remaining)})
                   </span>
                 )}
                 {!memorized && due && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">
                     <Clock className="h-3 w-3" />
                     Review ulang
                   </span>
@@ -371,22 +384,22 @@ export function FlashcardMode({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  speakJapanese(current.yomikata);
+                  speakJapanese(current.primaryReading);
                 }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
-                aria-label={`Putar audio ${current.kanji} (${current.yomikata})`}
+                className="clay-elevated clay-pressable flex h-11 w-11 items-center justify-center rounded-2xl text-[#F4F2FA]"
+                aria-label={`Putar audio ${current.kanji} (${current.primaryReading})`}
               >
                 <Volume2 className="h-5 w-5" />
               </button>
             </div>
 
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="font-jp text-5xl font-bold tracking-tight text-zinc-100 sm:text-7xl">
+              <p className="font-jp text-6xl font-bold tracking-tight text-[#F4F2FA] sm:text-7xl">
                 {current.kanji}
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#9A94B0]">
               <RotateCw className="h-3.5 w-3.5" />
               <span>Ketuk kartu untuk melihat cara baca & arti</span>
             </div>
@@ -394,50 +407,92 @@ export function FlashcardMode({
 
           {/* Back Side */}
           <div
-            className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border p-6 shadow-xl ${
-              memorized
-                ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-[#18181b]"
-                : "border-indigo-500/40 bg-gradient-to-b from-indigo-950/30 to-[#18181b]"
-            }`}
+            className="clay-surface backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-[34px] p-6"
+            style={{
+              borderColor: memorized
+                ? "rgba(16, 185, 129, 0.45)"
+                : `${level.accentHex}70`,
+            }}
           >
             <div className="flex items-center justify-between">
-              <span className="font-jp rounded-lg bg-zinc-800/90 px-2.5 py-1 text-sm font-medium text-zinc-200">
+              <span className="clay-inset font-jp rounded-full px-3 py-1 text-sm font-bold text-[#F4F2FA]">
                 {current.kanji}
               </span>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  speakJapanese(current.yomikata);
+                  speakJapanese(current.primaryReading);
                 }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/15 hover:text-indigo-300 active:scale-95"
-                aria-label={`Putar audio ${current.kanji} (${current.yomikata})`}
+                className="clay-elevated clay-pressable flex h-11 w-11 items-center justify-center rounded-2xl text-[#F4F2FA]"
+                aria-label={`Putar audio ${current.kanji} (${current.primaryReading})`}
               >
                 <Volume2 className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-1 text-center">
+              {/* JFT back */}
+              {current.yomikata ? (
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#9A94B0]">
+                    Yomikata
+                  </p>
+                  <p
+                    className={`font-jp mt-1 text-3xl font-bold sm:text-4xl ${level.accentTextClass}`}
+                  >
+                    {current.yomikata}
+                  </p>
+                </div>
+              ) : (
+                /* N5 / N4 back */
+                <div className="flex flex-col items-center gap-2">
+                  {current.onyomi && current.onyomi.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9A94B0]">
+                        On
+                      </span>
+                      {current.onyomi.map((r) => (
+                        <span
+                          key={r}
+                          className="font-jp rounded-full bg-white/[0.08] px-2.5 py-0.5 text-sm font-bold text-[#F4F2FA]"
+                        >
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {current.kunyomi && current.kunyomi.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9A94B0]">
+                        Kun
+                      </span>
+                      {current.kunyomi.map((r) => (
+                        <span
+                          key={r}
+                          className={`font-jp rounded-full px-2.5 py-0.5 text-sm font-bold ${level.accentSoftClass} ${level.accentTextClass}`}
+                        >
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="h-px w-16 bg-white/10" />
+
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-500">
-                  Yomikata
-                </p>
-                <p className="font-jp mt-1 text-3xl font-semibold text-indigo-300 sm:text-4xl">
-                  {current.yomikata}
-                </p>
-              </div>
-              <div className="h-px w-16 bg-zinc-800" />
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-500">
+                <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#9A94B0]">
                   Arti
                 </p>
-                <p className="mt-1 text-xl font-medium text-zinc-100 sm:text-2xl">
-                  {current.imi}
+                <p className="mt-1 text-lg font-extrabold leading-snug text-[#F4F2FA] sm:text-xl">
+                  {current.meaning}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#9A94B0]">
               <RotateCw className="h-3.5 w-3.5" />
               <span>Ketuk untuk kembali ke kanji</span>
             </div>
@@ -445,13 +500,13 @@ export function FlashcardMode({
         </motion.div>
       </div>
 
-      {/* Controls */}
-      <div className="grid grid-cols-[52px_1fr_52px] gap-2.5 sm:grid-cols-3">
+      {/* Controls — arrow-only on mobile */}
+      <div className="grid grid-cols-[54px_1fr_54px] gap-2.5 sm:grid-cols-3">
         <button
           type="button"
           onClick={handlePrev}
           aria-label="Sebelumnya"
-          className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
+          className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA]"
         >
           <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
           <span className="hidden sm:inline">Sebelumnya</span>
@@ -460,11 +515,20 @@ export function FlashcardMode({
         <button
           type="button"
           onClick={() => onToggleMemorized(current.no)}
-          className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl border text-sm font-medium transition-colors active:scale-[0.98] ${
+          className={`clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-extrabold transition-colors ${
             memorized
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-              : "border-indigo-500/40 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
+              ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+              : "text-white"
           }`}
+          style={
+            !memorized
+              ? {
+                  background: level.accentBarStyle,
+                  boxShadow:
+                    "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), inset -2px -3px 5px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.3)",
+                }
+              : undefined
+          }
         >
           {memorized ? (
             <>
@@ -483,7 +547,7 @@ export function FlashcardMode({
           type="button"
           onClick={handleNext}
           aria-label="Berikutnya"
-          className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.98]"
+          className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA]"
         >
           <span className="hidden sm:inline">Berikutnya</span>
           <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -491,24 +555,24 @@ export function FlashcardMode({
       </div>
 
       {/* Keyboard hints (desktop) */}
-      <p className="hidden text-center text-[11px] text-zinc-500 sm:block">
+      <p className="hidden text-center text-[11px] font-medium text-[#9A94B0] sm:block">
         Pintasan keyboard:{" "}
-        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           Space
         </kbd>{" "}
         balik •{" "}
-        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           ←
         </kbd>{" "}
-        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           →
         </kbd>{" "}
         pindah •{" "}
-        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           A
         </kbd>{" "}
         audio •{" "}
-        <kbd className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-400">
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           H
         </kbd>{" "}
         hafal

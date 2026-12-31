@@ -1,10 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { HelpCircle, Layers, LayoutGrid } from "lucide-react";
-import type { StudyMode } from "@/types/kanji";
+import type { LevelConfig, StudyMode } from "@/types/kanji";
 
 interface ModeTabsProps {
+  level: LevelConfig;
   mode: StudyMode;
   onChangeMode: (mode: StudyMode) => void;
 }
@@ -15,10 +15,10 @@ const MODES: { id: StudyMode; label: string; icon: typeof LayoutGrid }[] = [
   { id: "quiz", label: "Kuis", icon: HelpCircle },
 ];
 
-export function ModeTabs({ mode, onChangeMode }: ModeTabsProps) {
+export function ModeTabs({ level, mode, onChangeMode }: ModeTabsProps) {
   return (
     <div
-      className="inline-flex w-full rounded-xl border border-zinc-800 bg-zinc-900/90 p-1 sm:w-auto"
+      className="clay-inset inline-flex w-full gap-1 rounded-[22px] p-1.5 sm:w-auto"
       role="tablist"
       aria-label="Mode belajar"
     >
@@ -32,23 +32,23 @@ export function ModeTabs({ mode, onChangeMode }: ModeTabsProps) {
             role="tab"
             aria-selected={active}
             onClick={() => onChangeMode(item.id)}
-            className={`relative flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors sm:flex-initial sm:min-w-[120px] ${
-              active ? "text-zinc-100" : "text-zinc-400 hover:text-zinc-200"
+            className={`relative flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[18px] px-3.5 text-sm font-bold sm:flex-initial sm:min-w-[122px] ${
+              active ? "text-[#F4F2FA]" : "text-[#9A94B0]"
             }`}
+            style={
+              active
+                ? {
+                    background: level.accentBarStyle,
+                    boxShadow:
+                      "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+                  }
+                : undefined
+            }
           >
-            {active && (
-              <motion.span
-                layoutId="activeStudyMode"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                className="absolute inset-0 rounded-lg bg-indigo-500/20 ring-1 ring-indigo-500/40"
-              />
-            )}
             <Icon
-              className={`relative z-10 h-4 w-4 ${
-                active ? "text-indigo-400" : "text-zinc-500"
-              }`}
+              className={`h-4 w-4 ${active ? "text-white" : "text-[#9A94B0]"}`}
             />
-            <span className="relative z-10">{item.label}</span>
+            <span>{item.label}</span>
           </button>
         );
       })}

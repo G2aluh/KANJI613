@@ -1,16 +1,23 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Check, Grid2X2, Rows3 } from "lucide-react";
-import { allKanjiPages } from "@/lib/kanji-data";
+import type { LevelConfig } from "@/types/kanji";
 
 interface PageSelectorProps {
+  level: LevelConfig;
   currentPage: number;
   onSelectPage: (page: number) => void;
-  getPageStats: (page: number) => { total: number; memorized: number; due: number };
+  getPageStats: (page: number) => {
+    total: number;
+    memorized: number;
+    permanent: number;
+    due: number;
+  };
 }
 
 export function PageSelector({
+  level,
   currentPage,
   onSelectPage,
   getPageStats,
@@ -18,21 +25,21 @@ export function PageSelector({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/50 p-3 sm:p-4">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+    <section className="clay-surface rounded-[28px] p-3.5 sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#9A94B0]">
             Pilih Halaman
           </span>
-          <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
-            Hal. {currentPage} / {allKanjiPages.length}
+          <span className="clay-inset rounded-full px-2.5 py-0.5 text-[11px] font-bold text-[#F4F2FA]">
+            Hal. {currentPage} / {level.totalPages}
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+          className="clay-elevated clay-pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#9A94B0]"
         >
           {expanded ? (
             <>
@@ -42,7 +49,7 @@ export function PageSelector({
           ) : (
             <>
               <Grid2X2 className="h-3.5 w-3.5" />
-              <span>Grid 21</span>
+              <span>Grid {level.totalPages}</span>
             </>
           )}
         </button>
@@ -55,9 +62,10 @@ export function PageSelector({
             : "custom-scrollbar flex gap-2 overflow-x-auto pb-1.5"
         }
       >
-        {allKanjiPages.map((p) => {
+        {level.pages.map((p) => {
           const stats = getPageStats(p.page);
           const isActive = p.page === currentPage;
+          const isAllPermanent = stats.total > 0 && stats.permanent === stats.total;
           const isComplete = stats.total > 0 && stats.memorized === stats.total;
           const progressPct =
             stats.total > 0 ? Math.round((stats.memorized / stats.total) * 100) : 0;
@@ -67,43 +75,70 @@ export function PageSelector({
               key={p.page}
               type="button"
               onClick={() => onSelectPage(p.page)}
-              className={`group relative flex min-w-[58px] shrink-0 flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-center transition-all ${
+              className={`relative flex min-h-[58px] min-w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-[18px] px-2.5 py-2 text-center ${
                 isActive
-                  ? "border-indigo-500/80 bg-indigo-500/15 text-indigo-200 shadow-sm shadow-indigo-500/10"
+                  ? "text-[#F4F2FA]"
+                  : isAllPermanent
+                  ? "border border-sky-500/40 bg-sky-500/15 text-sky-300"
                   : isComplete
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:border-emerald-500/60"
-                  : "border-zinc-800 bg-zinc-900/90 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/80"
+                  ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                  : "clay-elevated text-[#F4F2FA]/85"
               }`}
+              style={
+                isActive
+                  ? {
+                      background: level.accentBarStyle,
+                      boxShadow:
+                        "inset 1.5px 1.5px 3px rgba(255,255,255,0.24), inset -2px -3px 6px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.35)",
+                    }
+                  : undefined
+              }
               title={`Halaman ${p.page}: ${stats.memorized}/${stats.total} hafal${
-                stats.due > 0 ? `, ${stats.due} perlu review` : ""
-              }`}
+                stats.permanent > 0 ? ` (${stats.permanent} permanen)` : ""
+              }${stats.due > 0 ? `, ${stats.due} perlu review` : ""}`}
             >
               {/* Due review indicator dot */}
               {stats.due > 0 && !isComplete && (
                 <span
-                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-400"
+                  className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 shadow"
                   aria-hidden="true"
                 />
               )}
 
-              <div className="flex items-center gap-1 text-xs font-semibold">
+              <div className="flex items-center gap-1 text-xs font-extrabold">
                 <span>{p.page}</span>
-                {isComplete && <Check className="h-3 w-3 text-emerald-400" />}
+                {isComplete && (
+                  <Check
+                    className={`h-3 w-3 ${
+                      isActive
+                        ? "text-white"
+                        : isAllPermanent
+                        ? "text-sky-300"
+                        : "text-emerald-300"
+                    }`}
+                  />
+                )}
               </div>
 
-              <span className="mt-0.5 text-[10px] text-zinc-500 group-hover:text-zinc-400">
+              <span
+                className={`mt-0.5 text-[10px] font-bold ${
+                  isActive ? "text-white/80" : "text-[#9A94B0]"
+                }`}
+              >
                 {stats.memorized}/{stats.total}
               </span>
 
-              {/* Mini progress bar */}
-              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+              {/* Mini inset progress bar */}
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/35">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    isComplete
-                      ? "bg-emerald-500"
-                      : isActive
-                      ? "bg-indigo-400"
-                      : "bg-violet-500/80"
+                    isActive
+                      ? "bg-white"
+                      : isAllPermanent
+                      ? "bg-sky-400"
+                      : isComplete
+                      ? "bg-emerald-400"
+                      : "bg-white/60"
                   }`}
                   style={{ width: `${progressPct}%` }}
                 />

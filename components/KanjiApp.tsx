@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { FlashcardMode } from "@/components/FlashcardMode";
 import { Header } from "@/components/Header";
 import { ListMode } from "@/components/ListMode";
@@ -10,10 +9,15 @@ import { PageSelector } from "@/components/PageSelector";
 import { QuizMode } from "@/components/QuizMode";
 import { SearchResults } from "@/components/SearchResults";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
-import { allKanjiItems, getPageItems, kanjiData } from "@/lib/kanji-data";
-import type { StudyMode } from "@/types/kanji";
+import { getLevelConfig, getLevelPageItems } from "@/lib/kanji-data";
+import type { LevelId, StudyMode } from "@/types/kanji";
 
-export function KanjiApp() {
+interface KanjiAppProps {
+  levelId: LevelId;
+}
+
+export function KanjiApp({ levelId }: KanjiAppProps) {
+  const level = getLevelConfig(levelId);
   const [currentPage, setCurrentPage] = useState(1);
   const [mode, setMode] = useState<StudyMode>("list");
   const [searchQuery, setSearchQuery] = useState("");
@@ -26,27 +30,46 @@ export function KanjiApp() {
     isDueReview,
     getRemainingMs,
     toggleMemorized,
-    markMemorized,
     resetProgress,
+    resetAllLevels,
     totalMemorized,
+    totalPermanent,
     totalDueReview,
     getPageStats,
-  } = useKanjiProgress();
+  } = useKanjiProgress(levelId);
 
-  const pageItems = useMemo(() => getPageItems(currentPage), [currentPage]);
+  const pageItems = useMemo(
+    () => getLevelPageItems(levelId, currentPage),
+    [levelId, currentPage]
+  );
 
   const trimmedQuery = searchQuery.trim().toLowerCase();
 
   const searchResults = useMemo(() => {
     if (!trimmedQuery) return [];
-    return allKanjiItems.filter(
-      (item) =>
-        item.kanji.toLowerCase().includes(trimmedQuery) ||
-        item.yomikata.toLowerCase().includes(trimmedQuery) ||
-        item.imi.toLowerCase().includes(trimmedQuery) ||
-        String(item.no) === trimmedQuery
-    );
-  }, [trimmedQuery]);
+    return level.allItems.filter((item) => {
+      if (item.kanji.toLowerCase().includes(trimmedQuery)) return true;
+      if (item.meaning.toLowerCase().includes(trimmedQuery)) return true;
+      if (item.primaryReading.toLowerCase().includes(trimmedQuery)) return true;
+      if (item.yomikata?.toLowerCase().includes(trimmedQuery)) return true;
+      if (item.onyomi?.some((r) => r.toLowerCase().includes(trimmedQuery)))
+        return true;
+      if (item.kunyomi?.some((r) => r.toLowerCase().includes(trimmedQuery)))
+        return true;
+      if (
+        item.kosakata?.some(
+          (k) =>
+            k.word.toLowerCase().includes(trimmedQuery) ||
+            k.reading.toLowerCase().includes(trimmedQuery) ||
+            k.meaning.toLowerCase().includes(trimmedQuery)
+        )
+      ) {
+        return true;
+      }
+      if (String(item.no) === trimmedQuery) return true;
+      return false;
+    });
+  }, [level.allItems, trimmedQuery]);
 
   const handleJumpToPage = (page: number) => {
     setCurrentPage(page);
@@ -65,26 +88,29 @@ export function KanjiApp() {
   const showFocusedQuiz = mode === "quiz" && isQuizActive && !trimmedQuery;
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen bg-[#0D0C14] text-[#F4F2FA]">
       {!showFocusedQuiz && (
         <Header
-          totalItems={kanjiData.total_items}
+          level={level}
           totalMemorized={totalMemorized}
+          totalPermanent={totalPermanent}
           totalDueReview={totalDueReview}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onResetProgress={resetProgress}
+          onResetCurrentLevel={resetProgress}
+          onResetAllLevels={resetAllLevels}
           mounted={mounted}
         />
       )}
 
       <main
-        className={`mx-auto max-w-6xl px-4 sm:px-6 ${
+        className={`mx-auto max-w-6xl px-3.5 sm:px-6 ${
           showFocusedQuiz ? "py-4 pb-8" : "space-y-6 py-6 pb-16"
         }`}
       >
         {trimmedQuery ? (
           <SearchResults
+            level={level}
             query={searchQuery.trim()}
             results={searchResults}
             onClear={() => setSearchQuery("")}
@@ -100,6 +126,7 @@ export function KanjiApp() {
             {!showFocusedQuiz && (
               <>
                 <PageSelector
+                  level={level}
                   currentPage={currentPage}
                   onSelectPage={setCurrentPage}
                   getPageStats={getPageStats}
@@ -107,65 +134,63 @@ export function KanjiApp() {
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-lg font-semibold text-zinc-100">
-                      Halaman {currentPage}
+                    <h2 className="text-lg font-extrabold tracking-tight text-[#F4F2FA]">
+                      {level.title} — Halaman {currentPage}
                     </h2>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs font-medium text-[#9A94B0]">
                       {pageItems.length} kanji • No. {pageItems[0]?.no}–
                       {pageItems[pageItems.length - 1]?.no}
                     </p>
                   </div>
-                  <ModeTabs mode={mode} onChangeMode={handleChangeMode} />
+                  <ModeTabs
+                    level={level}
+                    mode={mode}
+                    onChangeMode={handleChangeMode}
+                  />
                 </div>
               </>
             )}
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${mode}-${currentPage}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-              >
-                {mode === "list" && (
-                  <ListMode
-                    items={pageItems}
-                    pageNumber={currentPage}
-                    isMemorized={isMemorized}
-                    isPermanent={isPermanent}
-                    isDueReview={isDueReview}
-                    getRemainingMs={getRemainingMs}
-                    onToggleMemorized={toggleMemorized}
-                    onGoToPage={setCurrentPage}
-                  />
-                )}
+            <div key={`${levelId}-${mode}-${currentPage}`}>
+              {mode === "list" && (
+                <ListMode
+                  level={level}
+                  items={pageItems}
+                  pageNumber={currentPage}
+                  isMemorized={isMemorized}
+                  isPermanent={isPermanent}
+                  isDueReview={isDueReview}
+                  getRemainingMs={getRemainingMs}
+                  onToggleMemorized={toggleMemorized}
+                  onGoToPage={setCurrentPage}
+                />
+              )}
 
-                {mode === "flashcard" && (
-                  <FlashcardMode
-                    items={pageItems}
-                    pageNumber={currentPage}
-                    isMemorized={isMemorized}
-                    isPermanent={isPermanent}
-                    isDueReview={isDueReview}
-                    getRemainingMs={getRemainingMs}
-                    onToggleMemorized={toggleMemorized}
-                    onGoToPage={setCurrentPage}
-                    onGoToQuiz={() => handleChangeMode("quiz")}
-                    onGoToList={() => handleChangeMode("list")}
-                  />
-                )}
+              {mode === "flashcard" && (
+                <FlashcardMode
+                  level={level}
+                  items={pageItems}
+                  pageNumber={currentPage}
+                  isMemorized={isMemorized}
+                  isPermanent={isPermanent}
+                  isDueReview={isDueReview}
+                  getRemainingMs={getRemainingMs}
+                  onToggleMemorized={toggleMemorized}
+                  onGoToPage={setCurrentPage}
+                  onGoToQuiz={() => handleChangeMode("quiz")}
+                  onGoToList={() => handleChangeMode("list")}
+                />
+              )}
 
-                {mode === "quiz" && (
-                  <QuizMode
-                    items={pageItems}
-                    pageNumber={currentPage}
-                    onMarkMemorized={markMemorized}
-                    onActiveChange={setIsQuizActive}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
+              {mode === "quiz" && (
+                <QuizMode
+                  level={level}
+                  items={pageItems}
+                  pageNumber={currentPage}
+                  onActiveChange={setIsQuizActive}
+                />
+              )}
+            </div>
           </>
         )}
       </main>

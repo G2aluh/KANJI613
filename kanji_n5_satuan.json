@@ -1,0 +1,2483 @@
+{
+  "total_items": 102,
+  "per_page": 10,
+  "total_pages": 11,
+  "pages": [
+    {
+      "page": 1,
+      "items": [
+        {
+          "no": 1,
+          "kanji": "一",
+          "arti": "Satu",
+          "onyomi": [
+            "イチ",
+            "イツ"
+          ],
+          "kunyomi": [
+            "ひと（つ）",
+            "ひと"
+          ],
+          "kosakata": [
+            {
+              "word": "一人",
+              "reading": "ひとり",
+              "meaning": "Satu orang"
+            },
+            {
+              "word": "一つ",
+              "reading": "ひとつ",
+              "meaning": "Satu buah"
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kanji": "二",
+          "arti": "Dua",
+          "onyomi": [
+            "ニ"
+          ],
+          "kunyomi": [
+            "ふた（つ）",
+            "ふた"
+          ],
+          "kosakata": [
+            {
+              "word": "二人",
+              "reading": "ふたり",
+              "meaning": "Dua orang"
+            },
+            {
+              "word": "二月",
+              "reading": "にがつ",
+              "meaning": "Bulan dua/Februari"
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "kanji": "三",
+          "arti": "Tiga",
+          "onyomi": [
+            "サン"
+          ],
+          "kunyomi": [
+            "みっ（つ）",
+            "み"
+          ],
+          "kosakata": [
+            {
+              "word": "三度",
+              "reading": "さんど",
+              "meaning": "Tiga kali"
+            },
+            {
+              "word": "三月",
+              "reading": "さんがつ",
+              "meaning": "Bulan tiga/Maret"
+            }
+          ]
+        },
+        {
+          "no": 4,
+          "kanji": "四",
+          "arti": "Empat",
+          "onyomi": [
+            "シ"
+          ],
+          "kunyomi": [
+            "よっ（つ）",
+            "よ",
+            "よん"
+          ],
+          "kosakata": [
+            {
+              "word": "四季",
+              "reading": "しき",
+              "meaning": "Empat musim"
+            },
+            {
+              "word": "四つ",
+              "reading": "よっつ",
+              "meaning": "Empat buah"
+            }
+          ]
+        },
+        {
+          "no": 5,
+          "kanji": "五",
+          "arti": "Lima",
+          "onyomi": [
+            "ゴ"
+          ],
+          "kunyomi": [
+            "いつ（つ）",
+            "いつ"
+          ],
+          "kosakata": [
+            {
+              "word": "五日",
+              "reading": "いつか",
+              "meaning": "Tanggal lima/lima hari"
+            },
+            {
+              "word": "五月",
+              "reading": "ごがつ",
+              "meaning": "Bulan lima/Mei"
+            }
+          ]
+        },
+        {
+          "no": 6,
+          "kanji": "六",
+          "arti": "Enam",
+          "onyomi": [
+            "ロク"
+          ],
+          "kunyomi": [
+            "むっ（つ）",
+            "む"
+          ],
+          "kosakata": [
+            {
+              "word": "六月",
+              "reading": "ろくがつ",
+              "meaning": "Bulan enam/Juni"
+            },
+            {
+              "word": "六日",
+              "reading": "むいか",
+              "meaning": "Tanggal enam/enam hari"
+            }
+          ]
+        },
+        {
+          "no": 7,
+          "kanji": "七",
+          "arti": "Tujuh",
+          "onyomi": [
+            "シチ"
+          ],
+          "kunyomi": [
+            "なな（つ）",
+            "なな"
+          ],
+          "kosakata": [
+            {
+              "word": "七夕",
+              "reading": "たなばた",
+              "meaning": "Tanabata (festival bintang)"
+            },
+            {
+              "word": "七日",
+              "reading": "なのか",
+              "meaning": "Tanggal tujuh/tujuh hari"
+            }
+          ]
+        },
+        {
+          "no": 8,
+          "kanji": "八",
+          "arti": "Delapan",
+          "onyomi": [
+            "ハチ"
+          ],
+          "kunyomi": [
+            "やっ（つ）",
+            "や"
+          ],
+          "kosakata": [
+            {
+              "word": "八月",
+              "reading": "はちがつ",
+              "meaning": "Bulan delapan/Agustus"
+            },
+            {
+              "word": "八百屋",
+              "reading": "やおや",
+              "meaning": "Toko sayur dan buah"
+            }
+          ]
+        },
+        {
+          "no": 9,
+          "kanji": "九",
+          "arti": "Sembilan",
+          "onyomi": [
+            "キュウ",
+            "ク"
+          ],
+          "kunyomi": [
+            "ここの（つ）",
+            "ここの"
+          ],
+          "kosakata": [
+            {
+              "word": "九月",
+              "reading": "くがつ",
+              "meaning": "Bulan sembilan/September"
+            },
+            {
+              "word": "九日",
+              "reading": "ここのか",
+              "meaning": "Tanggal sembilan/sembilan hari"
+            }
+          ]
+        },
+        {
+          "no": 10,
+          "kanji": "十",
+          "arti": "Sepuluh",
+          "onyomi": [
+            "ジュウ",
+            "ジ"
+          ],
+          "kunyomi": [
+            "とう",
+            "と"
+          ],
+          "kosakata": [
+            {
+              "word": "十分",
+              "reading": "じゅっぷん",
+              "meaning": "Sepuluh menit"
+            },
+            {
+              "word": "十月",
+              "reading": "じゅうがつ",
+              "meaning": "Bulan sepuluh/Oktober"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "items": [
+        {
+          "no": 11,
+          "kanji": "百",
+          "arti": "Seratus",
+          "onyomi": [
+            "ヒャク"
+          ],
+          "kunyomi": [],
+          "kosakata": [
+            {
+              "word": "百万",
+              "reading": "ひゃくまん",
+              "meaning": "Satu juta"
+            },
+            {
+              "word": "三百",
+              "reading": "さんびゃく",
+              "meaning": "Tiga ratus"
+            }
+          ]
+        },
+        {
+          "no": 12,
+          "kanji": "千",
+          "arti": "Seribu",
+          "onyomi": [
+            "セン"
+          ],
+          "kunyomi": [
+            "ち"
+          ],
+          "kosakata": [
+            {
+              "word": "三千",
+              "reading": "さんぜん",
+              "meaning": "Tiga ribu"
+            },
+            {
+              "word": "千円",
+              "reading": "せんえん",
+              "meaning": "Seribu Yen"
+            }
+          ]
+        },
+        {
+          "no": 13,
+          "kanji": "万",
+          "arti": "Sepuluh Ribu",
+          "onyomi": [
+            "マン",
+            "バン"
+          ],
+          "kunyomi": [],
+          "kosakata": [
+            {
+              "word": "百万円",
+              "reading": "ひゃくまんえん",
+              "meaning": "Satu juta Yen"
+            },
+            {
+              "word": "万年筆",
+              "reading": "まんねんひつ",
+              "meaning": "Pena"
+            }
+          ]
+        },
+        {
+          "no": 14,
+          "kanji": "円",
+          "arti": "Yen, Bulat",
+          "onyomi": [
+            "エン"
+          ],
+          "kunyomi": [
+            "まる（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "円い",
+              "reading": "まるい",
+              "meaning": "Bulat"
+            },
+            {
+              "word": "百円",
+              "reading": "ひゃくえん",
+              "meaning": "Seratus Yen"
+            }
+          ]
+        },
+        {
+          "no": 15,
+          "kanji": "日",
+          "arti": "Tanggal, Hari, Matahari",
+          "onyomi": [
+            "ニチ",
+            "ジツ"
+          ],
+          "kunyomi": [
+            "ひ",
+            "‐び",
+            "‐か"
+          ],
+          "kosakata": [
+            {
+              "word": "日本",
+              "reading": "にほん",
+              "meaning": "Jepang"
+            },
+            {
+              "word": "一日",
+              "reading": "いちにち",
+              "meaning": "Satu hari, Sepanjang hari"
+            }
+          ]
+        },
+        {
+          "no": 16,
+          "kanji": "週",
+          "arti": "Minggu",
+          "onyomi": [
+            "シュウ"
+          ],
+          "kunyomi": [],
+          "kosakata": [
+            {
+              "word": "一週間",
+              "reading": "いっしゅうかん",
+              "meaning": "Satu minggu"
+            },
+            {
+              "word": "週末",
+              "reading": "しゅうまつ",
+              "meaning": "Akhir minggu"
+            }
+          ]
+        },
+        {
+          "no": 17,
+          "kanji": "月",
+          "arti": "Bulan",
+          "onyomi": [
+            "ゲツ",
+            "ガツ"
+          ],
+          "kunyomi": [
+            "つき"
+          ],
+          "kosakata": [
+            {
+              "word": "来月",
+              "reading": "らいげつ",
+              "meaning": "Bulan depan"
+            },
+            {
+              "word": "一月",
+              "reading": "いちがつ",
+              "meaning": "Januari"
+            }
+          ]
+        },
+        {
+          "no": 18,
+          "kanji": "年",
+          "arti": "Tahun",
+          "onyomi": [
+            "ネン"
+          ],
+          "kunyomi": [
+            "とし"
+          ],
+          "kosakata": [
+            {
+              "word": "年齢",
+              "reading": "ねんれい",
+              "meaning": "Usia"
+            },
+            {
+              "word": "新年",
+              "reading": "しんねん",
+              "meaning": "Tahun Baru"
+            }
+          ]
+        },
+        {
+          "no": 19,
+          "kanji": "時",
+          "arti": "Waktu, Jam",
+          "onyomi": [
+            "ジ"
+          ],
+          "kunyomi": [
+            "とき",
+            "‐どき"
+          ],
+          "kosakata": [
+            {
+              "word": "時間",
+              "reading": "じかん",
+              "meaning": "Waktu"
+            },
+            {
+              "word": "時代",
+              "reading": "じだい",
+              "meaning": "Periode, Zaman"
+            }
+          ]
+        },
+        {
+          "no": 20,
+          "kanji": "間",
+          "arti": "Jangka Waktu, Antara",
+          "onyomi": [
+            "カン",
+            "ケン"
+          ],
+          "kunyomi": [
+            "あいだ",
+            "ま",
+            "あい"
+          ],
+          "kosakata": [
+            {
+              "word": "仲間",
+              "reading": "なかま",
+              "meaning": "Sahabat"
+            },
+            {
+              "word": "人間",
+              "reading": "にんげん",
+              "meaning": "Manusia, Orang"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "items": [
+        {
+          "no": 21,
+          "kanji": "分",
+          "arti": "Menit, Bagian, Membagi, Mengerti",
+          "onyomi": [
+            "ブン",
+            "プン",
+            "ブ"
+          ],
+          "kunyomi": [
+            "わ（ける）",
+            "わ（かる）"
+          ],
+          "kosakata": [
+            {
+              "word": "自分",
+              "reading": "じぶん",
+              "meaning": "Diri sendiri"
+            },
+            {
+              "word": "三十分",
+              "reading": "さんじゅっぷん",
+              "meaning": "30 menit"
+            }
+          ]
+        },
+        {
+          "no": 22,
+          "kanji": "前",
+          "arti": "Sebelum, Depan",
+          "onyomi": [
+            "ゼン"
+          ],
+          "kunyomi": [
+            "まえ"
+          ],
+          "kosakata": [
+            {
+              "word": "名前",
+              "reading": "なまえ",
+              "meaning": "Nama"
+            },
+            {
+              "word": "午前",
+              "reading": "ごぜん",
+              "meaning": "Pagi (A.M)"
+            }
+          ]
+        },
+        {
+          "no": 23,
+          "kanji": "後",
+          "arti": "Setelah, Belakang",
+          "onyomi": [
+            "ゴ",
+            "コウ"
+          ],
+          "kunyomi": [
+            "あと",
+            "うし（ろ）"
+          ],
+          "kosakata": [
+            {
+              "word": "後ろ",
+              "reading": "うしろ",
+              "meaning": "Belakang"
+            },
+            {
+              "word": "最後",
+              "reading": "さいご",
+              "meaning": "Terakhir"
+            }
+          ]
+        },
+        {
+          "no": 24,
+          "kanji": "今",
+          "arti": "Sekarang",
+          "onyomi": [
+            "コン",
+            "キン"
+          ],
+          "kunyomi": [
+            "いま"
+          ],
+          "kosakata": [
+            {
+              "word": "今朝",
+              "reading": "けさ",
+              "meaning": "Pagi ini"
+            },
+            {
+              "word": "今",
+              "reading": "いま",
+              "meaning": "Sekarang"
+            }
+          ]
+        },
+        {
+          "no": 25,
+          "kanji": "先",
+          "arti": "Lebih Dulu, Sebelumnya, Masa Depan",
+          "onyomi": [
+            "セン"
+          ],
+          "kunyomi": [
+            "さき",
+            "ま（ず）"
+          ],
+          "kosakata": [
+            {
+              "word": "先生",
+              "reading": "せんせい",
+              "meaning": "Guru"
+            },
+            {
+              "word": "先週",
+              "reading": "せんしゅう",
+              "meaning": "Minggu lalu"
+            }
+          ]
+        },
+        {
+          "no": 26,
+          "kanji": "来",
+          "arti": "Datang , (Yang Akan) Datang",
+          "onyomi": [
+            "ライ"
+          ],
+          "kunyomi": [
+            "く（る）",
+            "き",
+            "こ"
+          ],
+          "kosakata": [
+            {
+              "word": "来る",
+              "reading": "くる",
+              "meaning": "Datang"
+            },
+            {
+              "word": "来年",
+              "reading": "らいねん",
+              "meaning": "Tahun depan"
+            }
+          ]
+        },
+        {
+          "no": 27,
+          "kanji": "半",
+          "arti": "Setengah",
+          "onyomi": [
+            "ハン"
+          ],
+          "kunyomi": [
+            "なか（ば）"
+          ],
+          "kosakata": [
+            {
+              "word": "半分",
+              "reading": "はんぶん",
+              "meaning": "Setengah, sebagian"
+            },
+            {
+              "word": "一時半",
+              "reading": "いちじはん",
+              "meaning": "Jam 1.30"
+            }
+          ]
+        },
+        {
+          "no": 28,
+          "kanji": "毎",
+          "arti": "Setiap",
+          "onyomi": [
+            "マイ"
+          ],
+          "kunyomi": [
+            "ごと"
+          ],
+          "kosakata": [
+            {
+              "word": "毎日",
+              "reading": "まいにち",
+              "meaning": "Setiap hari"
+            },
+            {
+              "word": "毎朝",
+              "reading": "まいあさ",
+              "meaning": "Setiap pagi"
+            }
+          ]
+        },
+        {
+          "no": 29,
+          "kanji": "何",
+          "arti": "Apa",
+          "onyomi": [
+            "カ"
+          ],
+          "kunyomi": [
+            "なに",
+            "なん"
+          ],
+          "kosakata": [
+            {
+              "word": "毎日",
+              "reading": "まいにち",
+              "meaning": "Setiap hari"
+            },
+            {
+              "word": "毎朝",
+              "reading": "まいあさ",
+              "meaning": "Setiap pagi"
+            }
+          ]
+        },
+        {
+          "no": 30,
+          "kanji": "人",
+          "arti": "Orang",
+          "onyomi": [
+            "ニン",
+            "ジン"
+          ],
+          "kunyomi": [
+            "ひと",
+            "―り",
+            "―と"
+          ],
+          "kosakata": [
+            {
+              "word": "人口",
+              "reading": "じんこう",
+              "meaning": "Populasi"
+            },
+            {
+              "word": "人間",
+              "reading": "にんげん",
+              "meaning": "Manusia"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "items": [
+        {
+          "no": 31,
+          "kanji": "男",
+          "arti": "Laki-laki",
+          "onyomi": [
+            "ダン",
+            "ナン"
+          ],
+          "kunyomi": [
+            "おとこ"
+          ],
+          "kosakata": [
+            {
+              "word": "男性",
+              "reading": "だんせい",
+              "meaning": "Laki-laki"
+            },
+            {
+              "word": "男の子",
+              "reading": "おとこのこ",
+              "meaning": "Anak laki-laki"
+            }
+          ]
+        },
+        {
+          "no": 32,
+          "kanji": "女",
+          "arti": "Perempuan",
+          "onyomi": [
+            "ジョ",
+            "ニョ"
+          ],
+          "kunyomi": [
+            "おんな",
+            "め"
+          ],
+          "kosakata": [
+            {
+              "word": "女性",
+              "reading": "じょせい",
+              "meaning": "Perempuan"
+            },
+            {
+              "word": "女の子",
+              "reading": "おんなのこ",
+              "meaning": "Anak perempuan"
+            }
+          ]
+        },
+        {
+          "no": 33,
+          "kanji": "子",
+          "arti": "Anak",
+          "onyomi": [
+            "シ",
+            "ス"
+          ],
+          "kunyomi": [
+            "こ"
+          ],
+          "kosakata": [
+            {
+              "word": "子供",
+              "reading": "こども",
+              "meaning": "Anak"
+            },
+            {
+              "word": "帽子",
+              "reading": "ぼうし",
+              "meaning": "Topi"
+            }
+          ]
+        },
+        {
+          "no": 34,
+          "kanji": "友",
+          "arti": "Teman",
+          "onyomi": [
+            "ユウ"
+          ],
+          "kunyomi": [
+            "とも"
+          ],
+          "kosakata": [
+            {
+              "word": "友達",
+              "reading": "ともだち",
+              "meaning": "Teman"
+            },
+            {
+              "word": "友人",
+              "reading": "ゆうじん",
+              "meaning": "Teman"
+            }
+          ]
+        },
+        {
+          "no": 35,
+          "kanji": "名",
+          "arti": "Nama",
+          "onyomi": [
+            "メイ",
+            "ミョウ"
+          ],
+          "kunyomi": [
+            "な"
+          ],
+          "kosakata": [
+            {
+              "word": "名前",
+              "reading": "なまえ",
+              "meaning": "Nama"
+            },
+            {
+              "word": "有名",
+              "reading": "ゆうめい",
+              "meaning": "Terkenal"
+            }
+          ]
+        },
+        {
+          "no": 36,
+          "kanji": "耳",
+          "arti": "Telinga",
+          "onyomi": [
+            "ジ"
+          ],
+          "kunyomi": [
+            "みみ"
+          ],
+          "kosakata": [
+            {
+              "word": "耳",
+              "reading": "みみ",
+              "meaning": "Telinga"
+            },
+            {
+              "word": "耳打ち",
+              "reading": "みみうち",
+              "meaning": "Berbisik di telinga"
+            }
+          ]
+        },
+        {
+          "no": 37,
+          "kanji": "手",
+          "arti": "Tangan",
+          "onyomi": [
+            "シュ",
+            "ズ"
+          ],
+          "kunyomi": [
+            "て"
+          ],
+          "kosakata": [
+            {
+              "word": "相手",
+              "reading": "あいて",
+              "meaning": "Partner, pihak lain"
+            },
+            {
+              "word": "切手",
+              "reading": "きって",
+              "meaning": "Perangko"
+            }
+          ]
+        },
+        {
+          "no": 38,
+          "kanji": "足",
+          "arti": "Kaki",
+          "onyomi": [
+            "ソク"
+          ],
+          "kunyomi": [
+            "あし",
+            "た（す）",
+            "た（りる）"
+          ],
+          "kosakata": [
+            {
+              "word": "不足",
+              "reading": "ふそく",
+              "meaning": "Kekurangan"
+            },
+            {
+              "word": "足跡",
+              "reading": "あしあと",
+              "meaning": "Jejak kaki"
+            }
+          ]
+        },
+        {
+          "no": 39,
+          "kanji": "目",
+          "arti": "Mata",
+          "onyomi": [
+            "モク"
+          ],
+          "kunyomi": [
+            "め"
+          ],
+          "kosakata": [
+            {
+              "word": "目的",
+              "reading": "もくてき",
+              "meaning": "Tujuan"
+            },
+            {
+              "word": "注目",
+              "reading": "ちゅうもく",
+              "meaning": "Perhatian"
+            }
+          ]
+        },
+        {
+          "no": 40,
+          "kanji": "口",
+          "arti": "Mulut",
+          "onyomi": [
+            "コウ",
+            "ク"
+          ],
+          "kunyomi": [
+            "くち"
+          ],
+          "kosakata": [
+            {
+              "word": "悪口",
+              "reading": "わるぐち",
+              "meaning": "Berkata buruk, ejek"
+            },
+            {
+              "word": "入り口",
+              "reading": "いりぐち",
+              "meaning": "Pintu masuk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "items": [
+        {
+          "no": 41,
+          "kanji": "父",
+          "arti": "Ayah",
+          "onyomi": [
+            "フ"
+          ],
+          "kunyomi": [
+            "ちち"
+          ],
+          "kosakata": [
+            {
+              "word": "お父さん",
+              "reading": "おとうさん",
+              "meaning": "Ayah"
+            },
+            {
+              "word": "祖父",
+              "reading": "そふ",
+              "meaning": "Kakek"
+            }
+          ]
+        },
+        {
+          "no": 42,
+          "kanji": "母",
+          "arti": "Ibu",
+          "onyomi": [
+            "ボ"
+          ],
+          "kunyomi": [
+            "はは"
+          ],
+          "kosakata": [
+            {
+              "word": "お母さん",
+              "reading": "おかあさん",
+              "meaning": "Ibu"
+            },
+            {
+              "word": "祖母",
+              "reading": "そぼ",
+              "meaning": "Nenek"
+            }
+          ]
+        },
+        {
+          "no": 43,
+          "kanji": "火",
+          "arti": "Api",
+          "onyomi": [
+            "カ"
+          ],
+          "kunyomi": [
+            "ひ",
+            "－び"
+          ],
+          "kosakata": [
+            {
+              "word": "火山",
+              "reading": "かざん",
+              "meaning": "Gunung berapi"
+            },
+            {
+              "word": "火曜日",
+              "reading": "かようび",
+              "meaning": "Selasa"
+            }
+          ]
+        },
+        {
+          "no": 44,
+          "kanji": "水",
+          "arti": "Air",
+          "onyomi": [
+            "スイ"
+          ],
+          "kunyomi": [
+            "みず"
+          ],
+          "kosakata": [
+            {
+              "word": "水道",
+              "reading": "すいどう",
+              "meaning": "Saluran air"
+            },
+            {
+              "word": "水曜日",
+              "reading": "すいようび",
+              "meaning": "Rabu"
+            }
+          ]
+        },
+        {
+          "no": 45,
+          "kanji": "木",
+          "arti": "Pohon, Kayu",
+          "onyomi": [
+            "ボク",
+            "モク"
+          ],
+          "kunyomi": [
+            "き",
+            "こ"
+          ],
+          "kosakata": [
+            {
+              "word": "木材",
+              "reading": "もくざい",
+              "meaning": "Kayu"
+            },
+            {
+              "word": "木曜日",
+              "reading": "もくようび",
+              "meaning": "Kamis"
+            }
+          ]
+        },
+        {
+          "no": 46,
+          "kanji": "土",
+          "arti": "Bumi, Tanah",
+          "onyomi": [
+            "ド",
+            "ト"
+          ],
+          "kunyomi": [
+            "つち"
+          ],
+          "kosakata": [
+            {
+              "word": "お土産",
+              "reading": "おみやげ",
+              "meaning": "Oleh-oleh"
+            },
+            {
+              "word": "土曜日",
+              "reading": "どようび",
+              "meaning": "Sabtu"
+            }
+          ]
+        },
+        {
+          "no": 47,
+          "kanji": "金",
+          "arti": "Uang, Emas",
+          "onyomi": [
+            "キン",
+            "コン"
+          ],
+          "kunyomi": [
+            "かね"
+          ],
+          "kosakata": [
+            {
+              "word": "お金",
+              "reading": "おかね",
+              "meaning": "Uang"
+            },
+            {
+              "word": "金曜日",
+              "reading": "きんようび",
+              "meaning": "Jum’at"
+            }
+          ]
+        },
+        {
+          "no": 48,
+          "kanji": "川",
+          "arti": "Sungai",
+          "onyomi": [
+            "セン"
+          ],
+          "kunyomi": [
+            "かわ"
+          ],
+          "kosakata": [
+            {
+              "word": "川口",
+              "reading": "かわぐち",
+              "meaning": "Mulut sungai"
+            },
+            {
+              "word": "川端",
+              "reading": "かわばた",
+              "meaning": "Tepian sungai"
+            }
+          ]
+        },
+        {
+          "no": 49,
+          "kanji": "花",
+          "arti": "Bunga",
+          "onyomi": [
+            "カ"
+          ],
+          "kunyomi": [
+            "はな"
+          ],
+          "kosakata": [
+            {
+              "word": "花見",
+              "reading": "はなみ",
+              "meaning": "Kegiatan melihat bunga"
+            },
+            {
+              "word": "花びら",
+              "reading": "はなびら",
+              "meaning": "Kelopak bunga"
+            }
+          ]
+        },
+        {
+          "no": 50,
+          "kanji": "気",
+          "arti": "Pikiran, Semangat",
+          "onyomi": [
+            "キ",
+            "ケ"
+          ],
+          "kunyomi": [
+            "－"
+          ],
+          "kosakata": [
+            {
+              "word": "空気",
+              "reading": "くうき",
+              "meaning": "Udara, Atmosfir"
+            },
+            {
+              "word": "人気",
+              "reading": "にんき",
+              "meaning": "Populer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "items": [
+        {
+          "no": 51,
+          "kanji": "生",
+          "arti": "Kehidupan",
+          "onyomi": [
+            "セイ",
+            "ショウ"
+          ],
+          "kunyomi": [
+            "い（きる）",
+            "う（まれる）",
+            "は（やす）"
+          ],
+          "kosakata": [
+            {
+              "word": "生活",
+              "reading": "せいかつ",
+              "meaning": "Kehidupan"
+            },
+            {
+              "word": "生物",
+              "reading": "せいぶつ",
+              "meaning": "Makhluk hidup"
+            }
+          ]
+        },
+        {
+          "no": 52,
+          "kanji": "魚",
+          "arti": "Ikan",
+          "onyomi": [
+            "ギョ"
+          ],
+          "kunyomi": [
+            "さかな",
+            "うお"
+          ],
+          "kosakata": [
+            {
+              "word": "金魚",
+              "reading": "きんぎょ",
+              "meaning": "Ikan mas"
+            },
+            {
+              "word": "魚屋",
+              "reading": "さかなや",
+              "meaning": "Toko ikan"
+            }
+          ]
+        },
+        {
+          "no": 53,
+          "kanji": "天",
+          "arti": "Surga",
+          "onyomi": [
+            "テン"
+          ],
+          "kunyomi": [
+            "あめ",
+            "あま"
+          ],
+          "kosakata": [
+            {
+              "word": "天気",
+              "reading": "てんき",
+              "meaning": "Cuaca"
+            },
+            {
+              "word": "天災",
+              "reading": "てんさい",
+              "meaning": "Bencana alam"
+            }
+          ]
+        },
+        {
+          "no": 54,
+          "kanji": "空",
+          "arti": "Langit, Kosong",
+          "onyomi": [
+            "クウ"
+          ],
+          "kunyomi": [
+            "そら",
+            "あ（ける）"
+          ],
+          "kosakata": [
+            {
+              "word": "空",
+              "reading": "そら",
+              "meaning": "Langit"
+            },
+            {
+              "word": "空港",
+              "reading": "くうこう",
+              "meaning": "Bandara"
+            }
+          ]
+        },
+        {
+          "no": 55,
+          "kanji": "山",
+          "arti": "Gunung",
+          "onyomi": [
+            "サン"
+          ],
+          "kunyomi": [
+            "やま"
+          ],
+          "kosakata": [
+            {
+              "word": "登山",
+              "reading": "とざん",
+              "meaning": "Panjat gunung"
+            },
+            {
+              "word": "山林",
+              "reading": "さんりん",
+              "meaning": "Hutan gunung"
+            }
+          ]
+        },
+        {
+          "no": 56,
+          "kanji": "雨",
+          "arti": "Hujan",
+          "onyomi": [
+            "ウ"
+          ],
+          "kunyomi": [
+            "あめ"
+          ],
+          "kosakata": [
+            {
+              "word": "大雨",
+              "reading": "おおあめ",
+              "meaning": "Hujan lebat"
+            },
+            {
+              "word": "雨天",
+              "reading": "うてん",
+              "meaning": "Cuaca hujan"
+            }
+          ]
+        },
+        {
+          "no": 57,
+          "kanji": "電",
+          "arti": "Listrik",
+          "onyomi": [
+            "デン"
+          ],
+          "kunyomi": [
+            "－"
+          ],
+          "kosakata": [
+            {
+              "word": "電車",
+              "reading": "でんしゃ",
+              "meaning": "Kereta"
+            },
+            {
+              "word": "電気",
+              "reading": "でんき",
+              "meaning": "Listrik"
+            }
+          ]
+        },
+        {
+          "no": 58,
+          "kanji": "本",
+          "arti": "Buku, Dasar, Sumber",
+          "onyomi": [
+            "ホン"
+          ],
+          "kunyomi": [
+            "もと"
+          ],
+          "kosakata": [
+            {
+              "word": "日本",
+              "reading": "にほん",
+              "meaning": "Jepang"
+            },
+            {
+              "word": "基本",
+              "reading": "きほん",
+              "meaning": "Dasar"
+            }
+          ]
+        },
+        {
+          "no": 59,
+          "kanji": "車",
+          "arti": "Mobil, Kendaraan",
+          "onyomi": [
+            "シャ"
+          ],
+          "kunyomi": [
+            "くるま"
+          ],
+          "kosakata": [
+            {
+              "word": "自動車",
+              "reading": "じどうしゃ",
+              "meaning": "Mobil"
+            },
+            {
+              "word": "自転車",
+              "reading": "じてんしゃ",
+              "meaning": "Sepeda"
+            }
+          ]
+        },
+        {
+          "no": 60,
+          "kanji": "語",
+          "arti": "Bahasa, Kata",
+          "onyomi": [
+            "ゴ"
+          ],
+          "kunyomi": [
+            "かた（る）"
+          ],
+          "kosakata": [
+            {
+              "word": "日本語",
+              "reading": "にほんご",
+              "meaning": "Bahasa Jepang"
+            },
+            {
+              "word": "英語",
+              "reading": "えいご",
+              "meaning": "Bahasa Inggris"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "items": [
+        {
+          "no": 61,
+          "kanji": "店",
+          "arti": "Toko",
+          "onyomi": [
+            "テン"
+          ],
+          "kunyomi": [
+            "みせ"
+          ],
+          "kosakata": [
+            {
+              "word": "店員",
+              "reading": "てんいん",
+              "meaning": "Pegawai toko"
+            },
+            {
+              "word": "喫茶店",
+              "reading": "きっさてん",
+              "meaning": "Cafe, kedai kopi"
+            }
+          ]
+        },
+        {
+          "no": 62,
+          "kanji": "駅",
+          "arti": "Stasiun",
+          "onyomi": [
+            "エキ"
+          ],
+          "kunyomi": [
+            "－"
+          ],
+          "kosakata": [
+            {
+              "word": "駅",
+              "reading": "えき",
+              "meaning": "Stasiun"
+            },
+            {
+              "word": "駅前",
+              "reading": "えきまえ",
+              "meaning": "Depan stasiun"
+            }
+          ]
+        },
+        {
+          "no": 63,
+          "kanji": "道",
+          "arti": "Jalan",
+          "onyomi": [
+            "ドウ"
+          ],
+          "kunyomi": [
+            "みち"
+          ],
+          "kosakata": [
+            {
+              "word": "道路",
+              "reading": "どうろ",
+              "meaning": "Jalan raya"
+            },
+            {
+              "word": "水道",
+              "reading": "すいどう",
+              "meaning": "Saluran air"
+            }
+          ]
+        },
+        {
+          "no": 64,
+          "kanji": "社",
+          "arti": "Kuil, Masyarakat",
+          "onyomi": [
+            "シャ"
+          ],
+          "kunyomi": [
+            "やしろ"
+          ],
+          "kosakata": [
+            {
+              "word": "神社",
+              "reading": "じんじゃ",
+              "meaning": "Kuil"
+            },
+            {
+              "word": "会社",
+              "reading": "かいしゃ",
+              "meaning": "Kantor"
+            }
+          ]
+        },
+        {
+          "no": 65,
+          "kanji": "国",
+          "arti": "Negara",
+          "onyomi": [
+            "コク"
+          ],
+          "kunyomi": [
+            "くに"
+          ],
+          "kosakata": [
+            {
+              "word": "外国",
+              "reading": "がいこく",
+              "meaning": "Luar negeri"
+            },
+            {
+              "word": "国民",
+              "reading": "こくみん",
+              "meaning": "Penduduk"
+            }
+          ]
+        },
+        {
+          "no": 66,
+          "kanji": "外",
+          "arti": "Luar",
+          "onyomi": [
+            "ガイ",
+            "ゲ"
+          ],
+          "kunyomi": [
+            "そと",
+            "はず（れる）",
+            "ほか"
+          ],
+          "kosakata": [
+            {
+              "word": "海外",
+              "reading": "かいがい",
+              "meaning": "Luar pulau, luar negeri"
+            },
+            {
+              "word": "外出",
+              "reading": "がいしゅつ",
+              "meaning": "Pergi keluar"
+            }
+          ]
+        },
+        {
+          "no": 67,
+          "kanji": "学",
+          "arti": "Sekolah, Belajar",
+          "onyomi": [
+            "ガク"
+          ],
+          "kunyomi": [
+            "まなぶ"
+          ],
+          "kosakata": [
+            {
+              "word": "学生",
+              "reading": "がくせい",
+              "meaning": "Murid"
+            },
+            {
+              "word": "学ぶ",
+              "reading": "まなぶ",
+              "meaning": "Belajar"
+            }
+          ]
+        },
+        {
+          "no": 68,
+          "kanji": "校",
+          "arti": "Sekolah",
+          "onyomi": [
+            "コウ"
+          ],
+          "kunyomi": [
+            "－"
+          ],
+          "kosakata": [
+            {
+              "word": "学校",
+              "reading": "がっこう",
+              "meaning": "Sekolah"
+            },
+            {
+              "word": "高校",
+              "reading": "こうこう",
+              "meaning": "SMA"
+            }
+          ]
+        },
+        {
+          "no": 69,
+          "kanji": "上",
+          "arti": "Atas",
+          "onyomi": [
+            "ショウ",
+            "ジョウ"
+          ],
+          "kunyomi": [
+            "あ（がる）",
+            "のぼ（る）",
+            "うえ"
+          ],
+          "kosakata": [
+            {
+              "word": "売り上げ",
+              "reading": "うりあげ",
+              "meaning": "Penjualan"
+            },
+            {
+              "word": "上手",
+              "reading": "じょうず",
+              "meaning": "Ahli, jago"
+            }
+          ]
+        },
+        {
+          "no": 70,
+          "kanji": "下",
+          "arti": "Bawah",
+          "onyomi": [
+            "カ",
+            "ゲ"
+          ],
+          "kunyomi": [
+            "さ（がる）",
+            "お（りる）",
+            "した"
+          ],
+          "kosakata": [
+            {
+              "word": "下手",
+              "reading": "へた",
+              "meaning": "Lemah, tidak jago"
+            },
+            {
+              "word": "以下",
+              "reading": "いか",
+              "meaning": "Di bawah..., tidak lebih..."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "items": [
+        {
+          "no": 71,
+          "kanji": "中",
+          "arti": "Dalam, Tengah, Di antara",
+          "onyomi": [
+            "チュウ"
+          ],
+          "kunyomi": [
+            "なか"
+          ],
+          "kosakata": [
+            {
+              "word": "中心",
+              "reading": "ちゅうしん",
+              "meaning": "Di tengah-tengah, pusat"
+            },
+            {
+              "word": "水中",
+              "reading": "すいちゅう",
+              "meaning": "Di dalam air"
+            }
+          ]
+        },
+        {
+          "no": 72,
+          "kanji": "北",
+          "arti": "Utara",
+          "onyomi": [
+            "ホク"
+          ],
+          "kunyomi": [
+            "きた"
+          ],
+          "kosakata": [
+            {
+              "word": "北極",
+              "reading": "ほっきょく",
+              "meaning": "Kutub Utara"
+            },
+            {
+              "word": "東北",
+              "reading": "とうほく",
+              "meaning": "Timur laut"
+            }
+          ]
+        },
+        {
+          "no": 73,
+          "kanji": "西",
+          "arti": "Barat",
+          "onyomi": [
+            "サイ",
+            "セイ"
+          ],
+          "kunyomi": [
+            "にし"
+          ],
+          "kosakata": [
+            {
+              "word": "関西",
+              "reading": "かんさい",
+              "meaning": "Kansai (Daerah di Jepang meliputi Osaka, Kobe, Kyoto dan prefektur- prefektur sekitar)"
+            },
+            {
+              "word": "西部",
+              "reading": "せいぶ",
+              "meaning": "Bagian barat"
+            }
+          ]
+        },
+        {
+          "no": 74,
+          "kanji": "東",
+          "arti": "Timur",
+          "onyomi": [
+            "トウ"
+          ],
+          "kunyomi": [
+            "ひがし"
+          ],
+          "kosakata": [
+            {
+              "word": "東京",
+              "reading": "とうきょう",
+              "meaning": "Tokyo (ibukota Jepang)"
+            },
+            {
+              "word": "中東",
+              "reading": "ちゅうとう",
+              "meaning": "Timur Tengah"
+            }
+          ]
+        },
+        {
+          "no": 75,
+          "kanji": "南",
+          "arti": "Selatan",
+          "onyomi": [
+            "ナン"
+          ],
+          "kunyomi": [
+            "みなみ"
+          ],
+          "kosakata": [
+            {
+              "word": "南西",
+              "reading": "なんせい",
+              "meaning": "Barat Daya"
+            },
+            {
+              "word": "南極",
+              "reading": "なんきょく",
+              "meaning": "Kutub Selatan"
+            }
+          ]
+        },
+        {
+          "no": 76,
+          "kanji": "右",
+          "arti": "Kanan",
+          "onyomi": [
+            "ユウ"
+          ],
+          "kunyomi": [
+            "みぎ"
+          ],
+          "kosakata": [
+            {
+              "word": "右手",
+              "reading": "みぎて",
+              "meaning": "Tangan kanan"
+            },
+            {
+              "word": "右側",
+              "reading": "みぎがわ",
+              "meaning": "Sebelah kanan"
+            }
+          ]
+        },
+        {
+          "no": 77,
+          "kanji": "左",
+          "arti": "Kiri",
+          "onyomi": [
+            "サ"
+          ],
+          "kunyomi": [
+            "ひだり"
+          ],
+          "kosakata": [
+            {
+              "word": "左手",
+              "reading": "ひだりて",
+              "meaning": "Tangan kiri"
+            },
+            {
+              "word": "左側",
+              "reading": "ひだりがわ",
+              "meaning": "Sebelah kiri"
+            }
+          ]
+        },
+        {
+          "no": 78,
+          "kanji": "見",
+          "arti": "Melihat, Menonton, Menunjukkan",
+          "onyomi": [
+            "ケン"
+          ],
+          "kunyomi": [
+            "み（る）"
+          ],
+          "kosakata": [
+            {
+              "word": "意見",
+              "reading": "いけん",
+              "meaning": "Pendapat"
+            },
+            {
+              "word": "見える",
+              "reading": "みえる",
+              "meaning": "Kelihatan, Terlihat"
+            }
+          ]
+        },
+        {
+          "no": 79,
+          "kanji": "聞",
+          "arti": "Mendengar, Bertanya",
+          "onyomi": [
+            "モン",
+            "ブン"
+          ],
+          "kunyomi": [
+            "き（く）"
+          ],
+          "kosakata": [
+            {
+              "word": "新聞",
+              "reading": "しんぶん",
+              "meaning": "Koran"
+            },
+            {
+              "word": "聞こえる",
+              "reading": "きこえる",
+              "meaning": "Kedengaran, Terdengar"
+            }
+          ]
+        },
+        {
+          "no": 80,
+          "kanji": "書",
+          "arti": "Menulis",
+          "onyomi": [
+            "ショ"
+          ],
+          "kunyomi": [
+            "か（く）"
+          ],
+          "kosakata": [
+            {
+              "word": "文書",
+              "reading": "ぶんしょ",
+              "meaning": "Dokumen, Karya Tulis"
+            },
+            {
+              "word": "読書",
+              "reading": "どくしょ",
+              "meaning": "Membaca"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "items": [
+        {
+          "no": 81,
+          "kanji": "読",
+          "arti": "Membaca",
+          "onyomi": [
+            "ドク"
+          ],
+          "kunyomi": [
+            "よ（む）"
+          ],
+          "kosakata": [
+            {
+              "word": "読者",
+              "reading": "どくしゃ",
+              "meaning": "Pembaca"
+            },
+            {
+              "word": "読み方",
+              "reading": "よみかた",
+              "meaning": "Cara baca"
+            }
+          ]
+        },
+        {
+          "no": 82,
+          "kanji": "話",
+          "arti": "Berbicara, Bercerita",
+          "onyomi": [
+            "ワ"
+          ],
+          "kunyomi": [
+            "はな（す）",
+            "はなし"
+          ],
+          "kosakata": [
+            {
+              "word": "電話",
+              "reading": "でんわ",
+              "meaning": "Telepon"
+            },
+            {
+              "word": "会話",
+              "reading": "かいわ",
+              "meaning": "Percakapan"
+            }
+          ]
+        },
+        {
+          "no": 83,
+          "kanji": "買",
+          "arti": "Membeli, Berbelanja",
+          "onyomi": [
+            "バイ"
+          ],
+          "kunyomi": [
+            "か（う）"
+          ],
+          "kosakata": [
+            {
+              "word": "買い物",
+              "reading": "かいもの",
+              "meaning": "Belanjaan"
+            },
+            {
+              "word": "売買",
+              "reading": "ばいばい",
+              "meaning": "Jual beli, Perdagangan"
+            }
+          ]
+        },
+        {
+          "no": 84,
+          "kanji": "行",
+          "arti": "Pergi, Membawa Pergi",
+          "onyomi": [
+            "コウ"
+          ],
+          "kunyomi": [
+            "い（く）",
+            "おこな（う）"
+          ],
+          "kosakata": [
+            {
+              "word": "旅行",
+              "reading": "りょこう",
+              "meaning": "Perjalanan, Jalan-jalan"
+            },
+            {
+              "word": "銀行",
+              "reading": "ぎんこう",
+              "meaning": "Bank"
+            }
+          ]
+        },
+        {
+          "no": 85,
+          "kanji": "出",
+          "arti": "Keluar",
+          "onyomi": [
+            "シュツ"
+          ],
+          "kunyomi": [
+            "で（る）",
+            "だ（す）"
+          ],
+          "kosakata": [
+            {
+              "word": "輸出",
+              "reading": "ゆしゅつ",
+              "meaning": "Ekspor"
+            },
+            {
+              "word": "出口",
+              "reading": "でぐち",
+              "meaning": "Pintu Keluar"
+            }
+          ]
+        },
+        {
+          "no": 86,
+          "kanji": "入",
+          "arti": "Masuk",
+          "onyomi": [
+            "ニュウ"
+          ],
+          "kunyomi": [
+            "い（る）",
+            "はい（る）",
+            "い（れる）"
+          ],
+          "kosakata": [
+            {
+              "word": "輸入",
+              "reading": "ゆにゅう",
+              "meaning": "Impor"
+            },
+            {
+              "word": "入口",
+              "reading": "いりぐち",
+              "meaning": "Pintu Masuk"
+            }
+          ]
+        },
+        {
+          "no": 87,
+          "kanji": "休",
+          "arti": "Beristirahat, Berlibur",
+          "onyomi": [
+            "キュウ"
+          ],
+          "kunyomi": [
+            "やす（む）",
+            "やす（み）"
+          ],
+          "kosakata": [
+            {
+              "word": "休日",
+              "reading": "きゅうじつ",
+              "meaning": "Hari Libur"
+            },
+            {
+              "word": "夏休み",
+              "reading": "なつやすみ",
+              "meaning": "Libur Musim Panas"
+            }
+          ]
+        },
+        {
+          "no": 88,
+          "kanji": "食",
+          "arti": "Makan, Makanan",
+          "onyomi": [
+            "ショク"
+          ],
+          "kunyomi": [
+            "た（べる）"
+          ],
+          "kosakata": [
+            {
+              "word": "食品",
+              "reading": "しょくひん",
+              "meaning": "Makanan, Produk makanan"
+            },
+            {
+              "word": "食堂",
+              "reading": "しょくどう",
+              "meaning": "Kantin, Kafetaria, Tempat makan"
+            }
+          ]
+        },
+        {
+          "no": 89,
+          "kanji": "飲",
+          "arti": "Minum, Minuman",
+          "onyomi": [
+            "イン"
+          ],
+          "kunyomi": [
+            "の（む）"
+          ],
+          "kosakata": [
+            {
+              "word": "飲み物",
+              "reading": "のみもの",
+              "meaning": "Minuman"
+            },
+            {
+              "word": "飲食",
+              "reading": "いんしょく",
+              "meaning": "Makan-Minum, Makanan dan Minuman"
+            }
+          ]
+        },
+        {
+          "no": 90,
+          "kanji": "言",
+          "arti": "Bicara, Kata",
+          "onyomi": [
+            "ゲン",
+            "ゴン"
+          ],
+          "kunyomi": [
+            "い（う）"
+          ],
+          "kosakata": [
+            {
+              "word": "言葉",
+              "reading": "ことば",
+              "meaning": "Kata, Bahasa"
+            },
+            {
+              "word": "言語",
+              "reading": "げんご",
+              "meaning": "Bahasa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "items": [
+        {
+          "no": 91,
+          "kanji": "立",
+          "arti": "Berdiri",
+          "onyomi": [
+            "リツ"
+          ],
+          "kunyomi": [
+            "た（つ）"
+          ],
+          "kosakata": [
+            {
+              "word": "独立",
+              "reading": "どくりつ",
+              "meaning": "Merdeka"
+            },
+            {
+              "word": "国立",
+              "reading": "こくりつ",
+              "meaning": "Nasional"
+            }
+          ]
+        },
+        {
+          "no": 92,
+          "kanji": "会",
+          "arti": "Bertemu, Masyarakat",
+          "onyomi": [
+            "カイ",
+            "エ"
+          ],
+          "kunyomi": [
+            "あ（う）"
+          ],
+          "kosakata": [
+            {
+              "word": "社会",
+              "reading": "しゃかい",
+              "meaning": "Publik, Masyarakat"
+            },
+            {
+              "word": "会社",
+              "reading": "かいしゃ",
+              "meaning": "Perusahaan"
+            }
+          ]
+        },
+        {
+          "no": 93,
+          "kanji": "多",
+          "arti": "Banyak",
+          "onyomi": [
+            "タ"
+          ],
+          "kunyomi": [
+            "おお（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "多分",
+              "reading": "たぶん",
+              "meaning": "Mungkin"
+            },
+            {
+              "word": "多数",
+              "reading": "たすう",
+              "meaning": "Banyak, Jumlah yang banyak"
+            }
+          ]
+        },
+        {
+          "no": 94,
+          "kanji": "少",
+          "arti": "Sedikit",
+          "onyomi": [
+            "ショウ"
+          ],
+          "kunyomi": [
+            "すこ（し）",
+            "すく（ない）"
+          ],
+          "kosakata": [
+            {
+              "word": "少し",
+              "reading": "すこし",
+              "meaning": "Sedikit"
+            },
+            {
+              "word": "少数",
+              "reading": "しょうすう",
+              "meaning": "Sedikit, Jumlah yang sedikit"
+            }
+          ]
+        },
+        {
+          "no": 95,
+          "kanji": "古",
+          "arti": "Tua, Lama",
+          "onyomi": [
+            "コ"
+          ],
+          "kunyomi": [
+            "ふる（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "中古",
+              "reading": "ちゅうこ",
+              "meaning": "Bekas, Tua"
+            },
+            {
+              "word": "古本",
+              "reading": "ふるほん",
+              "meaning": "Buku Tua"
+            }
+          ]
+        },
+        {
+          "no": 96,
+          "kanji": "新",
+          "arti": "Baru",
+          "onyomi": [
+            "シン"
+          ],
+          "kunyomi": [
+            "あたら（しい）"
+          ],
+          "kosakata": [
+            {
+              "word": "新年",
+              "reading": "しんねん",
+              "meaning": "Tahun Baru"
+            },
+            {
+              "word": "最新",
+              "reading": "さいしん",
+              "meaning": "Yang terbaru"
+            }
+          ]
+        },
+        {
+          "no": 97,
+          "kanji": "大",
+          "arti": "Besar, Banyak",
+          "onyomi": [
+            "ダイ",
+            "タイ"
+          ],
+          "kunyomi": [
+            "おお（きい）"
+          ],
+          "kosakata": [
+            {
+              "word": "大学",
+              "reading": "だいがく",
+              "meaning": "Universitas"
+            },
+            {
+              "word": "大人",
+              "reading": "おとな",
+              "meaning": "Orang dewasa"
+            }
+          ]
+        },
+        {
+          "no": 98,
+          "kanji": "小",
+          "arti": "Kecil",
+          "onyomi": [
+            "ショウ"
+          ],
+          "kunyomi": [
+            "ちい（さい）",
+            "こ"
+          ],
+          "kosakata": [
+            {
+              "word": "小説",
+              "reading": "しょうせつ",
+              "meaning": "Novel"
+            },
+            {
+              "word": "小学校",
+              "reading": "しょうがっこう",
+              "meaning": "SD"
+            }
+          ]
+        },
+        {
+          "no": 99,
+          "kanji": "安",
+          "arti": "Murah, Aman",
+          "onyomi": [
+            "アン"
+          ],
+          "kunyomi": [
+            "やす（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "安全",
+              "reading": "あんぜん",
+              "meaning": "Aman"
+            },
+            {
+              "word": "不安",
+              "reading": "ふあん",
+              "meaning": "Cemas, Khawatir"
+            }
+          ]
+        },
+        {
+          "no": 100,
+          "kanji": "高",
+          "arti": "Mahal, Tinggi",
+          "onyomi": [
+            "コウ"
+          ],
+          "kunyomi": [
+            "たか（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "高校",
+              "reading": "こうこう",
+              "meaning": "SMA"
+            },
+            {
+              "word": "高校生",
+              "reading": "こうこうせい",
+              "meaning": "Murid SMA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "items": [
+        {
+          "no": 101,
+          "kanji": "長",
+          "arti": "Panjang, Pemimpin",
+          "onyomi": [
+            "チョウ"
+          ],
+          "kunyomi": [
+            "なが（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "成長",
+              "reading": "せいちょう",
+              "meaning": "Pertumbuhan, Perkembangan"
+            },
+            {
+              "word": "長期",
+              "reading": "ちょうき",
+              "meaning": "Jangka panjang"
+            }
+          ]
+        },
+        {
+          "no": 102,
+          "kanji": "白",
+          "arti": "Putih",
+          "onyomi": [
+            "ハク",
+            "ビャク"
+          ],
+          "kunyomi": [
+            "しろ",
+            "しろ（い）"
+          ],
+          "kosakata": [
+            {
+              "word": "白人",
+              "reading": "はくじん",
+              "meaning": "Orang kulit putih (ras Kaukasian)"
+            },
+            {
+              "word": "白金",
+              "reading": "しろがね",
+              "meaning": "Perak"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

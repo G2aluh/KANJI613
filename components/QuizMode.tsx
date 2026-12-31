@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
@@ -12,20 +12,20 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
-import { allKanjiItems } from "@/lib/kanji-data";
+import { getShortMeaning } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
-import type { KanjiItem, QuizType } from "@/types/kanji";
+import type { LevelConfig, NormalizedKanjiItem, QuizType } from "@/types/kanji";
 
 interface QuizQuestion {
-  item: KanjiItem;
+  item: NormalizedKanjiItem;
   options: string[];
   correctAnswer: string;
 }
 
 interface QuizModeProps {
-  items: KanjiItem[];
+  level: LevelConfig;
+  items: NormalizedKanjiItem[];
   pageNumber: number;
-  onMarkMemorized?: (no: number) => void;
   onActiveChange?: (active: boolean) => void;
 }
 
@@ -38,30 +38,43 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function generateQuestions(items: KanjiItem[], type: QuizType): QuizQuestion[] {
+function getQuizValue(item: NormalizedKanjiItem, type: QuizType): string {
+  return type === "imi" ? getShortMeaning(item.meaning) : item.primaryReading;
+}
+
+function generateQuestions(
+  level: LevelConfig,
+  items: NormalizedKanjiItem[],
+  type: QuizType
+): QuizQuestion[] {
   const ordered = shuffle(items);
   return ordered.map((item) => {
-    const correctAnswer = type === "imi" ? item.imi : item.yomikata;
+    const correctAnswer = getQuizValue(item, type);
     const pool = items
       .filter((other) => other.no !== item.no)
-      .map((other) => (type === "imi" ? other.imi : other.yomikata));
+      .map((other) => getQuizValue(other, type));
 
     const uniqueDistractors = Array.from(
-      new Set(pool.filter((val) => val !== correctAnswer))
+      new Set(pool.filter((val) => val && val !== correctAnswer))
     );
 
     let distractors = shuffle(uniqueDistractors).slice(0, 3);
 
-    // Fallback to global items if current page lacks enough unique options
     if (distractors.length < 3) {
       const globalPool = Array.from(
         new Set(
-          allKanjiItems
-            .map((other) => (type === "imi" ? other.imi : other.yomikata))
-            .filter((val) => val !== correctAnswer && !distractors.includes(val))
+          level.allItems
+            .map((other) => getQuizValue(other, type))
+            .filter(
+              (val) =>
+                val && val !== correctAnswer && !distractors.includes(val)
+            )
         )
       );
-      distractors = [...distractors, ...shuffle(globalPool).slice(0, 3 - distractors.length)];
+      distractors = [
+        ...distractors,
+        ...shuffle(globalPool).slice(0, 3 - distractors.length),
+      ];
     }
 
     return {
@@ -73,6 +86,7 @@ function generateQuestions(items: KanjiItem[], type: QuizType): QuizQuestion[] {
 }
 
 export function QuizMode({
+  level,
   items,
   pageNumber,
   onActiveChange,
@@ -83,12 +97,12 @@ export function QuizMode({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [score, setScore] = useState(0);
-  const [wrongItems, setWrongItems] = useState<KanjiItem[]>([]);
+  const [wrongItems, setWrongItems] = useState<NormalizedKanjiItem[]>([]);
   const [finished, setFinished] = useState(false);
 
   const startQuiz = useCallback(
     (type: QuizType = quizType) => {
-      const q = generateQuestions(items, type);
+      const q = generateQuestions(level, items, type);
       setQuestions(q);
       setCurrentIdx(0);
       setSelectedOption(null);
@@ -101,7 +115,7 @@ export function QuizMode({
         window.scrollTo({ top: 0, behavior: "instant" });
       }
     },
-    [items, quizType, onActiveChange]
+    [level, items, quizType, onActiveChange]
   );
 
   const exitQuiz = useCallback(() => {
@@ -139,33 +153,44 @@ export function QuizMode({
   // Start screen
   if (!started) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-zinc-800 bg-[#18181b] p-6 text-center sm:p-8">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/30">
-          <Trophy className="h-6 w-6" />
+      <div className="clay-surface mx-auto max-w-lg rounded-[32px] p-6 text-center sm:p-8">
+        <div
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${level.accentSoftClass} ${level.accentTextClass}`}
+        >
+          <Trophy className="h-7 w-7" />
         </div>
-        <h2 className="mt-4 text-xl font-semibold text-zinc-100">
-          Kuis Halaman {pageNumber}
+        <h2 className="mt-4 text-xl font-extrabold text-[#F4F2FA]">
+          Kuis {level.title} — Halaman {pageNumber}
         </h2>
-        <p className="mt-1.5 text-sm text-zinc-400">
+        <p className="mt-1.5 text-sm text-[#9A94B0]">
           {items.length} soal pilihan ganda acak dengan 4 opsi jawaban.
         </p>
 
         <div className="mt-6 text-left">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+          <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[#9A94B0]">
             Pilih Tipe Kuis
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setQuizType("imi")}
-              className={`rounded-2xl border p-4 text-left transition-all ${
+              className={`clay-pressable rounded-[22px] p-4 text-left transition-all ${
                 quizType === "imi"
-                  ? "border-indigo-500/70 bg-indigo-500/15 text-zinc-100"
-                  : "border-zinc-800 bg-zinc-900/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                  ? "text-white"
+                  : "clay-elevated text-[#9A94B0]"
               }`}
+              style={
+                quizType === "imi"
+                  ? {
+                      background: level.accentBarStyle,
+                      boxShadow:
+                        "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.3)",
+                    }
+                  : undefined
+              }
             >
-              <p className="text-sm font-semibold">Tebak Arti</p>
-              <p className="mt-1 text-xs opacity-75">
+              <p className="text-sm font-extrabold">Tebak Arti</p>
+              <p className="mt-1 text-xs opacity-80">
                 Dari kanji ke arti bahasa Indonesia
               </p>
             </button>
@@ -173,15 +198,24 @@ export function QuizMode({
             <button
               type="button"
               onClick={() => setQuizType("yomikata")}
-              className={`rounded-2xl border p-4 text-left transition-all ${
+              className={`clay-pressable rounded-[22px] p-4 text-left transition-all ${
                 quizType === "yomikata"
-                  ? "border-indigo-500/70 bg-indigo-500/15 text-zinc-100"
-                  : "border-zinc-800 bg-zinc-900/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                  ? "text-white"
+                  : "clay-elevated text-[#9A94B0]"
               }`}
+              style={
+                quizType === "yomikata"
+                  ? {
+                      background: level.accentBarStyle,
+                      boxShadow:
+                        "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.3)",
+                    }
+                  : undefined
+              }
             >
-              <p className="text-sm font-semibold">Tebak Yomikata</p>
-              <p className="mt-1 text-xs opacity-75">
-                Dari kanji ke cara baca hiragana
+              <p className="text-sm font-extrabold">Tebak Bacaan</p>
+              <p className="mt-1 text-xs opacity-80">
+                Dari kanji ke cara baca utama
               </p>
             </button>
           </div>
@@ -190,7 +224,12 @@ export function QuizMode({
         <button
           type="button"
           onClick={() => startQuiz(quizType)}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 active:scale-[0.98]"
+          className="clay-pressable mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[20px] text-sm font-extrabold text-white"
+          style={{
+            background: level.accentBarStyle,
+            boxShadow:
+              "inset 1.5px 1.5px 3px rgba(255,255,255,0.24), inset -2px -3px 6px rgba(0,0,0,0.32), 0 8px 18px rgba(0,0,0,0.35)",
+          }}
         >
           <Play className="h-4 w-4" />
           Mulai Kuis
@@ -206,41 +245,45 @@ export function QuizMode({
 
     return (
       <div className="mx-auto max-w-xl space-y-5">
-        <div className="rounded-3xl border border-zinc-800 bg-[#18181b] p-6 text-center sm:p-8">
+        <div className="clay-surface rounded-[32px] p-6 text-center sm:p-8">
           <div
             className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ${
               percent >= 80
                 ? "bg-emerald-500/15 text-emerald-400 ring-emerald-500/30"
                 : percent >= 50
-                ? "bg-indigo-500/15 text-indigo-400 ring-indigo-500/30"
+                ? `${level.accentSoftClass} ${level.accentTextClass} ${level.accentRingClass}`
                 : "bg-amber-500/15 text-amber-400 ring-amber-500/30"
             }`}
           >
             <Trophy className="h-7 w-7" />
           </div>
 
-          <h2 className="mt-4 text-xl font-semibold text-zinc-100">
+          <h2 className="mt-4 text-xl font-extrabold text-[#F4F2FA]">
             Kuis Selesai!
           </h2>
-          <p className="mt-1 text-sm text-zinc-400">
-            Halaman {pageNumber} • Tebak{" "}
-            {quizType === "imi" ? "Arti" : "Yomikata"}
+          <p className="mt-1 text-sm text-[#9A94B0]">
+            {level.title} • Halaman {pageNumber} • Tebak{" "}
+            {quizType === "imi" ? "Arti" : "Bacaan"}
           </p>
 
           <div className="mt-5 flex items-center justify-center gap-6">
             <div>
-              <p className="text-3xl font-bold text-zinc-100">{percent}%</p>
-              <p className="text-xs text-zinc-500">Akurasi</p>
+              <p className="text-3xl font-extrabold text-[#F4F2FA]">
+                {percent}%
+              </p>
+              <p className="text-xs font-medium text-[#9A94B0]">Akurasi</p>
             </div>
-            <div className="h-10 w-px bg-zinc-800" />
+            <div className="h-10 w-px bg-white/10" />
             <div>
-              <p className="text-3xl font-bold text-emerald-400">{score}</p>
-              <p className="text-xs text-zinc-500">Benar</p>
+              <p className="text-3xl font-extrabold text-emerald-400">{score}</p>
+              <p className="text-xs font-medium text-[#9A94B0]">Benar</p>
             </div>
-            <div className="h-10 w-px bg-zinc-800" />
+            <div className="h-10 w-px bg-white/10" />
             <div>
-              <p className="text-3xl font-bold text-rose-400">{wrongItems.length}</p>
-              <p className="text-xs text-zinc-500">Salah</p>
+              <p className="text-3xl font-extrabold text-rose-400">
+                {wrongItems.length}
+              </p>
+              <p className="text-xs font-medium text-[#9A94B0]">Salah</p>
             </div>
           </div>
 
@@ -248,7 +291,12 @@ export function QuizMode({
             <button
               type="button"
               onClick={() => startQuiz(quizType)}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+              className="clay-pressable flex h-12 flex-1 items-center justify-center gap-2 rounded-[18px] text-sm font-extrabold text-white"
+              style={{
+                background: level.accentBarStyle,
+                boxShadow:
+                  "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.3)",
+              }}
             >
               <RotateCcw className="h-4 w-4" />
               Ulangi Kuis
@@ -256,7 +304,7 @@ export function QuizMode({
             <button
               type="button"
               onClick={exitQuiz}
-              className="flex h-11 flex-1 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-800/80 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+              className="clay-elevated clay-pressable flex h-12 flex-1 items-center justify-center rounded-[18px] text-sm font-bold text-[#F4F2FA]"
             >
               Kembali
             </button>
@@ -264,32 +312,34 @@ export function QuizMode({
         </div>
 
         {wrongItems.length > 0 && (
-          <div className="rounded-2xl border border-zinc-800 bg-[#18181b] p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-zinc-200">
+          <div className="clay-surface rounded-[28px] p-5">
+            <h3 className="text-sm font-extrabold text-[#F4F2FA]">
               Perlu Dipelajari Lagi ({wrongItems.length})
             </h3>
-            <div className="mt-3 divide-y divide-zinc-800/80">
+            <div className="mt-3 divide-y divide-white/[0.06]">
               {wrongItems.map((item) => (
                 <div
                   key={item.no}
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-jp text-lg font-semibold text-zinc-100">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-jp text-lg font-bold text-[#F4F2FA]">
                         {item.kanji}
                       </span>
-                      <span className="font-jp text-sm text-indigo-300">
-                        {item.yomikata}
+                      <span
+                        className={`font-jp text-sm font-bold ${level.accentTextClass}`}
+                      >
+                        {item.primaryReading}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-400">{item.imi}</p>
+                    <p className="text-xs text-[#9A94B0]">{item.meaning}</p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => speakJapanese(item.yomikata)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:text-indigo-300"
-                    aria-label={`Putar audio ${item.kanji} (${item.yomikata})`}
+                    onClick={() => speakJapanese(item.primaryReading)}
+                    className="clay-elevated clay-pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[#9A94B0]"
+                    aria-label={`Putar audio ${item.kanji} (${item.primaryReading})`}
                   >
                     <Volume2 className="h-4 w-4" />
                   </button>
@@ -316,25 +366,27 @@ export function QuizMode({
         <button
           type="button"
           onClick={exitQuiz}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
+          className="clay-elevated clay-pressable inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-[#F4F2FA]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Keluar</span>
         </button>
 
-        <div className="flex items-center gap-3 text-xs">
-          <span className="font-medium text-zinc-300">
-            Hal. {pageNumber} • {currentIdx + 1}/{questions.length}
+        <div className="flex items-center gap-2.5 text-xs">
+          <span className="font-bold text-[#F4F2FA]">
+            {level.shortLabel} Hal. {pageNumber} • {currentIdx + 1}/
+            {questions.length}
           </span>
-          <span className="rounded-lg bg-emerald-500/15 px-2 py-1 font-semibold text-emerald-400">
+          <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 font-extrabold text-emerald-300">
             Skor {score}
           </span>
         </div>
       </div>
 
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+      <div className="clay-inset h-2 w-full overflow-hidden rounded-full p-0.5">
         <motion.div
-          className="h-full rounded-full bg-indigo-500"
+          className="h-full rounded-full"
+          style={{ background: level.accentBarStyle }}
           animate={{ width: `${progressPct}%` }}
           transition={{ duration: 0.25 }}
         />
@@ -346,24 +398,24 @@ export function QuizMode({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="rounded-3xl border border-zinc-800 bg-[#18181b] p-5 sm:p-7"
+        className="clay-surface rounded-[32px] p-5 sm:p-7"
       >
         <div className="flex items-center justify-between">
-          <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-400">
-            Tebak {quizType === "imi" ? "Arti" : "Yomikata"}
+          <span className="clay-inset rounded-full px-3 py-1 text-xs font-bold text-[#9A94B0]">
+            Tebak {quizType === "imi" ? "Arti" : "Bacaan"}
           </span>
           <button
             type="button"
-            onClick={() => speakJapanese(current.item.yomikata)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:border-indigo-500/40 hover:text-indigo-300"
-            aria-label={`Putar audio ${current.item.kanji} (${current.item.yomikata})`}
+            onClick={() => speakJapanese(current.item.primaryReading)}
+            className="clay-elevated clay-pressable flex h-10 w-10 items-center justify-center rounded-2xl text-[#9A94B0]"
+            aria-label={`Putar audio ${current.item.kanji} (${current.item.primaryReading})`}
           >
             <Volume2 className="h-4 w-4" />
           </button>
         </div>
 
         <div className="py-6 text-center sm:py-8">
-          <p className="font-jp text-5xl font-bold tracking-tight text-zinc-100 sm:text-6xl">
+          <p className="font-jp text-5xl font-bold tracking-tight text-[#F4F2FA] sm:text-6xl">
             {current.item.kanji}
           </p>
         </div>
@@ -375,16 +427,17 @@ export function QuizMode({
             const isRight = option === current.correctAnswer;
 
             let optionClass =
-              "border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-indigo-500/50 hover:bg-indigo-500/10";
+              "clay-elevated clay-pressable text-[#F4F2FA]";
             if (isAnswered) {
               if (isRight) {
                 optionClass =
-                  "border-emerald-500/60 bg-emerald-500/15 text-emerald-200";
+                  "border border-emerald-500/60 bg-emerald-500/15 text-emerald-200";
               } else if (isSelected && !isRight) {
-                optionClass = "border-rose-500/60 bg-rose-500/15 text-rose-200";
+                optionClass =
+                  "border border-rose-500/60 bg-rose-500/15 text-rose-200";
               } else {
                 optionClass =
-                  "border-zinc-800/70 bg-zinc-900/50 text-zinc-500 opacity-70";
+                  "clay-inset text-[#9A94B0]/60 opacity-65";
               }
             }
 
@@ -394,7 +447,7 @@ export function QuizMode({
                 type="button"
                 disabled={isAnswered}
                 onClick={() => handleSelectOption(option)}
-                className={`flex min-h-[54px] items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-all ${optionClass} ${
+                className={`flex min-h-[54px] items-center justify-between gap-2 rounded-[20px] px-4 py-3 text-left text-sm font-bold transition-all ${optionClass} ${
                   quizType === "yomikata" ? "font-jp text-base" : ""
                 }`}
               >
@@ -415,25 +468,32 @@ export function QuizMode({
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-5 flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="clay-inset mt-5 flex flex-col gap-3 rounded-[22px] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
               <p
-                className={`text-sm font-semibold ${
+                className={`text-sm font-extrabold ${
                   isCorrect ? "text-emerald-400" : "text-rose-400"
                 }`}
               >
                 {isCorrect ? "Benar!" : "Kurang tepat"}
               </p>
-              <p className="mt-0.5 text-xs text-zinc-400">
-                <span className="font-jp text-zinc-200">{current.item.kanji}</span>{" "}
-                ({current.item.yomikata}) — {current.item.imi}
+              <p className="mt-0.5 text-xs text-[#9A94B0]">
+                <span className="font-jp font-bold text-[#F4F2FA]">
+                  {current.item.kanji}
+                </span>{" "}
+                ({current.item.primaryReading}) — {current.item.meaning}
               </p>
             </div>
             <button
               type="button"
               onClick={handleNextQuestion}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+              className="clay-pressable inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[18px] px-5 text-sm font-extrabold text-white"
+              style={{
+                background: level.accentBarStyle,
+                boxShadow:
+                  "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+              }}
             >
               <span>
                 {currentIdx + 1 >= questions.length ? "Lihat Skor" : "Lanjut"}

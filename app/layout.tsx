@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_JP } from "next/font/google";
+import { Noto_Sans_JP, Nunito } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -16,18 +17,22 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "Belajar Kanji 613 — Daftar, Flashcard & Kuis",
+  title: "Shikashi — Belajar Kanji JFT, N5 & N4",
   description:
-    "Platform belajar mandiri 613 kanji bahasa Jepang dalam 21 halaman dengan mode daftar, flashcard 3D, kuis pilihan ganda, audio pengucapan, dan pelacak hafalan lokal.",
+    "Little steps. Big bloom. Platform belajar mandiri kanji bahasa Jepang (JFT-Basic 613, JLPT N5, dan JLPT N4) bergaya Dark Claymorphism dengan flashcard 3D, kuis, audio, dan review 1 jam.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${notoSansJP.variable} dark h-full antialiased`}
+      className={`${nunito.variable} ${notoSansJP.variable} dark h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#09090b] text-zinc-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
+      <body
+        className="min-h-full bg-[#0D0C14] text-[#F4F2FA] font-sans selection:bg-[#7C63C9]/35 selection:text-[#F4F2FA]"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

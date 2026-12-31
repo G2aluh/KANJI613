@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
     .replace(/[（(][^）)]*[）)]/g, "")
     .replace(/[～~]/g, "")
     .replace(/[／/]/g, "、")
+    .replace(/[.．]/g, "")
     .trim()
     .slice(0, 60);
 
