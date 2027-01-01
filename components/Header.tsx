@@ -77,7 +77,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0D0C14]/95">
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0D0C14] shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
         <div className="mx-auto max-w-6xl px-3.5 py-2.5 sm:px-6 sm:py-3.5">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
             {/* Brand + Level Switcher + Mobile Action Icons */}

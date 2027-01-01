@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -10,11 +10,15 @@ import {
   RotateCcw,
   Trophy,
   Volume2,
+  X,
   XCircle,
 } from "lucide-react";
 import { getShortMeaning } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { LevelConfig, NormalizedKanjiItem, QuizType } from "@/types/kanji";
+
+type QuizScope = "page" | "custom";
+type CountPreset = 10 | 20 | 30 | "custom";
 
 interface QuizQuestion {
   item: NormalizedKanjiItem;
@@ -44,13 +48,14 @@ function getQuizValue(item: NormalizedKanjiItem, type: QuizType): string {
 
 function generateQuestions(
   level: LevelConfig,
-  items: NormalizedKanjiItem[],
-  type: QuizType
+  poolItems: NormalizedKanjiItem[],
+  type: QuizType,
+  limit: number
 ): QuizQuestion[] {
-  const ordered = shuffle(items);
+  const ordered = shuffle(poolItems).slice(0, Math.max(1, limit));
   return ordered.map((item) => {
     const correctAnswer = getQuizValue(item, type);
-    const pool = items
+    const pool = poolItems
       .filter((other) => other.no !== item.no)
       .map((other) => getQuizValue(other, type));
 
@@ -91,6 +96,28 @@ export function QuizMode({
   pageNumber,
   onActiveChange,
 }: QuizModeProps) {
+  const [quizScope, setQuizScope] = useState<QuizScope>("page");
+  const [rangeFrom, setRangeFrom] = useState<number>(1);
+  const [rangeTo, setRangeTo] = useState<number>(() =>
+    Math.min(level.totalPages, 3)
+  );
+  const [countPreset, setCountPreset] = useState<CountPreset>(20);
+  const [customCountInput, setCustomCountInput] = useState<string>("15");
+  const [pagePickerTarget, setPagePickerTarget] = useState<"from" | "to" | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (!pagePickerTarget) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setPagePickerTarget(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pagePickerTarget]);
+
   const [quizType, setQuizType] = useState<QuizType>("imi");
   const [started, setStarted] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -100,9 +127,52 @@ export function QuizMode({
   const [wrongItems, setWrongItems] = useState<NormalizedKanjiItem[]>([]);
   const [finished, setFinished] = useState(false);
 
+  const customPool = useMemo(() => {
+    const start = Math.min(rangeFrom, rangeTo);
+    const end = Math.max(rangeFrom, rangeTo);
+    return level.pages
+      .filter((p) => p.page >= start && p.page <= end)
+      .flatMap((p) => p.items);
+  }, [level.pages, rangeFrom, rangeTo]);
+
+  const maxAvailable = quizScope === "page" ? items.length : customPool.length;
+
+  const effectiveCount = useMemo(() => {
+    if (quizScope === "page") return items.length;
+    if (maxAvailable === 0) return 0;
+    const requested =
+      countPreset === "custom" ? Number(customCountInput) : countPreset;
+    if (!Number.isFinite(requested) || requested < 1) return 1;
+    return Math.min(Math.floor(requested), maxAvailable);
+  }, [quizScope, items.length, maxAvailable, countPreset, customCountInput]);
+
+  const rangeLabel = useMemo(() => {
+    if (quizScope === "page") return `Halaman ${pageNumber}`;
+    const start = Math.min(rangeFrom, rangeTo);
+    const end = Math.max(rangeFrom, rangeTo);
+    return start === end ? `Halaman ${start}` : `Halaman ${start}–${end}`;
+  }, [quizScope, pageNumber, rangeFrom, rangeTo]);
+
+  const handleFromChange = (val: number) => {
+    setRangeFrom(val);
+    if (val > rangeTo) {
+      setRangeTo(val);
+    }
+  };
+
+  const handleToChange = (val: number) => {
+    setRangeTo(val);
+    if (val < rangeFrom) {
+      setRangeFrom(val);
+    }
+  };
+
   const startQuiz = useCallback(
     (type: QuizType = quizType) => {
-      const q = generateQuestions(level, items, type);
+      const pool = quizScope === "page" ? items : customPool;
+      if (pool.length === 0) return;
+      const limit = quizScope === "page" ? pool.length : effectiveCount;
+      const q = generateQuestions(level, pool, type, limit);
       setQuestions(q);
       setCurrentIdx(0);
       setSelectedOption(null);
@@ -115,7 +185,7 @@ export function QuizMode({
         window.scrollTo({ top: 0, behavior: "instant" });
       }
     },
-    [level, items, quizType, onActiveChange]
+    [level, items, customPool, quizScope, effectiveCount, quizType, onActiveChange]
   );
 
   const exitQuiz = useCallback(() => {
@@ -152,21 +222,190 @@ export function QuizMode({
 
   // Start screen
   if (!started) {
+    const presets: CountPreset[] = [10, 20, 30, "custom"];
+
     return (
-      <div className="clay-surface mx-auto max-w-lg rounded-[32px] p-6 text-center sm:p-8">
+      <div className="clay-surface mx-auto max-w-lg rounded-[32px] p-5 text-center sm:p-8">
         <div
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${level.accentSoftClass} ${level.accentTextClass}`}
+          className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${level.accentSoftClass} ${level.accentTextClass}`}
         >
-          <Trophy className="h-7 w-7" />
+          <Trophy className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
-        <h2 className="mt-4 text-xl font-extrabold text-[#F4F2FA]">
-          Kuis {level.title} — Halaman {pageNumber}
+        <h2 className="mt-3.5 text-lg font-extrabold text-[#F4F2FA] sm:mt-4 sm:text-xl">
+          Kuis {level.title} —{" "}
+          {quizScope === "page" ? `Halaman ${pageNumber}` : "Kuis Bebas"}
         </h2>
-        <p className="mt-1.5 text-sm text-[#9A94B0]">
-          {items.length} soal pilihan ganda acak dengan 4 opsi jawaban.
+        <p className="mt-1.5 text-xs text-[#9A94B0] sm:text-sm">
+          {quizScope === "page"
+            ? `${items.length} soal pilihan ganda acak dengan 4 opsi jawaban.`
+            : `${effectiveCount} soal acak dari ${rangeLabel} dengan 4 opsi jawaban.`}
         </p>
 
-        <div className="mt-6 text-left">
+        {/* Segmented Switch: Halaman Ini / Kuis Bebas */}
+        <div className="mt-5">
+          <div
+            className="clay-inset grid grid-cols-2 gap-1 rounded-[20px] p-1"
+            role="tablist"
+            aria-label="Cakupan kuis"
+          >
+            {(
+              [
+                { id: "page", label: "Halaman Ini" },
+                { id: "custom", label: "Kuis Bebas" },
+              ] as const
+            ).map((tab) => {
+              const active = quizScope === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setQuizScope(tab.id)}
+                  className={`min-h-[40px] cursor-pointer rounded-[16px] px-3 text-xs font-extrabold sm:text-sm ${
+                    active ? "text-white" : "text-[#9A94B0]"
+                  }`}
+                  style={
+                    active
+                      ? {
+                          background: level.accentBarStyle,
+                          boxShadow:
+                            "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+                        }
+                      : undefined
+                  }
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Custom Quiz Settings */}
+        {quizScope === "custom" && (
+          <div className="clay-inset mt-4 space-y-4 rounded-[22px] p-4 text-left">
+            {/* 1. Range of Pages */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9A94B0]">
+                  Pilih Halaman
+                </p>
+                <span className="text-[11px] font-bold text-[#F4F2FA]">
+                  {customPool.length} kanji tersedia
+                </span>
+              </div>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-bold text-[#9A94B0]">
+                    Dari
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPagePickerTarget("from")}
+                    className={`clay-elevated flex h-10 w-full cursor-pointer items-center justify-center rounded-[14px] px-3 text-xs font-extrabold text-[#F4F2FA] sm:text-sm ${
+                      pagePickerTarget === "from"
+                        ? `border ${level.accentBorderClass}`
+                        : ""
+                    }`}
+                  >
+                    Hal. {rangeFrom}
+                  </button>
+                </div>
+
+                <span className="mt-4 text-xs font-bold text-[#9A94B0]">–</span>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-bold text-[#9A94B0]">
+                    Sampai
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPagePickerTarget("to")}
+                    className={`clay-elevated flex h-10 w-full cursor-pointer items-center justify-center rounded-[14px] px-3 text-xs font-extrabold text-[#F4F2FA] sm:text-sm ${
+                      pagePickerTarget === "to"
+                        ? `border ${level.accentBorderClass}`
+                        : ""
+                    }`}
+                  >
+                    Hal. {rangeTo}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Question Count */}
+            <div>
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#9A94B0]">
+                Jumlah Soal
+              </p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {presets.map((preset) => {
+                  const active = countPreset === preset;
+                  const disabled =
+                    typeof preset === "number" && preset > customPool.length;
+                  return (
+                    <button
+                      key={String(preset)}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => setCountPreset(preset)}
+                      className={`min-h-[38px] rounded-full px-2 text-xs font-extrabold ${
+                        disabled
+                          ? "bg-white/[0.04] text-[#9A94B0]/40"
+                          : active
+                          ? "text-white"
+                          : "clay-elevated text-[#9A94B0]"
+                      }`}
+                      style={
+                        active && !disabled
+                          ? {
+                              background: level.accentBarStyle,
+                              boxShadow:
+                                "inset 1px 1px 2px rgba(255,255,255,0.22), 0 3px 8px rgba(0,0,0,0.3)",
+                            }
+                          : undefined
+                      }
+                    >
+                      {preset === "custom" ? "Isi" : preset}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {countPreset === "custom" && (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, customPool.length)}
+                    value={customCountInput}
+                    onChange={(e) => setCustomCountInput(e.target.value)}
+                    onBlur={() => {
+                      const n = Number(customCountInput);
+                      if (!Number.isFinite(n) || n < 1) {
+                        setCustomCountInput("1");
+                      } else if (n > customPool.length) {
+                        setCustomCountInput(String(customPool.length));
+                      } else {
+                        setCustomCountInput(String(Math.floor(n)));
+                      }
+                    }}
+                    placeholder={`1–${customPool.length}`}
+                    aria-label="Jumlah soal kustom"
+                    className="clay-elevated h-10 w-28 rounded-[14px] px-3 text-sm font-bold text-[#F4F2FA] focus:outline-none focus:ring-2 focus:ring-white/15"
+                  />
+                  <span className="text-xs font-medium text-[#9A94B0]">
+                    maks. {customPool.length} soal
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tipe Kuis */}
+        <div className="mt-5 text-left">
           <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[#9A94B0]">
             Pilih Tipe Kuis
           </p>
@@ -174,7 +413,7 @@ export function QuizMode({
             <button
               type="button"
               onClick={() => setQuizType("imi")}
-              className={`clay-pressable rounded-[22px] p-4 text-left transition-all ${
+              className={`clay-pressable rounded-[22px] p-4 text-left ${
                 quizType === "imi"
                   ? "text-white"
                   : "clay-elevated text-[#9A94B0]"
@@ -198,7 +437,7 @@ export function QuizMode({
             <button
               type="button"
               onClick={() => setQuizType("yomikata")}
-              className={`clay-pressable rounded-[22px] p-4 text-left transition-all ${
+              className={`clay-pressable rounded-[22px] p-4 text-left ${
                 quizType === "yomikata"
                   ? "text-white"
                   : "clay-elevated text-[#9A94B0]"
@@ -223,8 +462,9 @@ export function QuizMode({
 
         <button
           type="button"
+          disabled={effectiveCount === 0}
           onClick={() => startQuiz(quizType)}
-          className="clay-pressable mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[20px] text-sm font-extrabold text-white"
+          className="clay-pressable mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[20px] text-sm font-extrabold text-white disabled:opacity-50"
           style={{
             background: level.accentBarStyle,
             boxShadow:
@@ -234,6 +474,122 @@ export function QuizMode({
           <Play className="h-4 w-4" />
           Mulai Kuis
         </button>
+
+        {/* Custom Page Picker Modal */}
+        {pagePickerTarget && (
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+            onClick={() => setPagePickerTarget(null)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="page-picker-modal-title"
+              onClick={(e) => e.stopPropagation()}
+              className="clay-surface w-full max-w-sm rounded-[28px] p-5 text-left"
+            >
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div>
+                  <h3
+                    id="page-picker-modal-title"
+                    className="text-base font-extrabold text-[#F4F2FA]"
+                  >
+                    {pagePickerTarget === "from"
+                      ? "Pilih Halaman Awal"
+                      : "Pilih Halaman Akhir"}
+                  </h3>
+                  <p className="text-[11px] font-medium text-[#9A94B0]">
+                    Rentang saat ini: Hal. {Math.min(rangeFrom, rangeTo)}–
+                    {Math.max(rangeFrom, rangeTo)} ({level.totalPages} halaman)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPagePickerTarget(null)}
+                  aria-label="Tutup pilihan halaman"
+                  className="clay-elevated flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9A94B0]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="no-scrollbar grid max-h-[55vh] grid-cols-4 gap-2 overflow-y-auto pb-1 sm:grid-cols-5">
+                {level.pages.map((p) => {
+                  const isSelected =
+                    pagePickerTarget === "from"
+                      ? p.page === rangeFrom
+                      : p.page === rangeTo;
+                  const inRange =
+                    p.page >= Math.min(rangeFrom, rangeTo) &&
+                    p.page <= Math.max(rangeFrom, rangeTo);
+
+                  return (
+                    <button
+                      key={p.page}
+                      type="button"
+                      onClick={() => {
+                        if (pagePickerTarget === "from") {
+                          handleFromChange(p.page);
+                        } else {
+                          handleToChange(p.page);
+                        }
+                        setPagePickerTarget(null);
+                      }}
+                      className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-[16px] px-2 py-1.5 text-center ${
+                        isSelected
+                          ? "text-white"
+                          : inRange
+                          ? `border ${level.accentBorderClass} ${level.accentSoftClass} ${level.accentTextClass}`
+                          : "clay-elevated text-[#F4F2FA]/85"
+                      }`}
+                      style={
+                        isSelected
+                          ? {
+                              background: level.accentBarStyle,
+                              boxShadow:
+                                "inset 1px 1px 2px rgba(255,255,255,0.24), 0 4px 10px rgba(0,0,0,0.3)",
+                            }
+                          : undefined
+                      }
+                    >
+                      <span className="text-sm font-extrabold leading-tight">
+                        {p.page}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold ${
+                          isSelected ? "text-white/80" : "text-[#9A94B0]"
+                        }`}
+                      >
+                        {p.items.length} item
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRangeFrom(1);
+                    setRangeTo(level.totalPages);
+                    setPagePickerTarget(null);
+                  }}
+                  className="clay-elevated h-10 flex-1 cursor-pointer rounded-[16px] px-3 text-xs font-bold text-[#F4F2FA]"
+                >
+                  Semua Halaman (1–{level.totalPages})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPagePickerTarget(null)}
+                  className="h-10 cursor-pointer rounded-[16px] px-4 text-xs font-bold text-[#9A94B0]"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -262,7 +618,7 @@ export function QuizMode({
             Kuis Selesai!
           </h2>
           <p className="mt-1 text-sm text-[#9A94B0]">
-            {level.title} • Halaman {pageNumber} • Tebak{" "}
+            {level.title} • {rangeLabel} • Tebak{" "}
             {quizType === "imi" ? "Arti" : "Bacaan"}
           </p>
 
@@ -374,8 +730,11 @@ export function QuizMode({
 
         <div className="flex items-center gap-2.5 text-xs">
           <span className="font-bold text-[#F4F2FA]">
-            {level.shortLabel} Hal. {pageNumber} • {currentIdx + 1}/
-            {questions.length}
+            {level.shortLabel}{" "}
+            {quizScope === "page"
+              ? `Hal. ${pageNumber}`
+              : rangeLabel.replace("Halaman", "Hal.")}{" "}
+            • {currentIdx + 1}/{questions.length}
           </span>
           <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 font-extrabold text-emerald-300">
             Skor {score}
@@ -426,8 +785,7 @@ export function QuizMode({
             const isSelected = selectedOption === option;
             const isRight = option === current.correctAnswer;
 
-            let optionClass =
-              "clay-elevated clay-pressable text-[#F4F2FA]";
+            let optionClass = "clay-elevated clay-pressable text-[#F4F2FA]";
             if (isAnswered) {
               if (isRight) {
                 optionClass =
@@ -436,8 +794,7 @@ export function QuizMode({
                 optionClass =
                   "border border-rose-500/60 bg-rose-500/15 text-rose-200";
               } else {
-                optionClass =
-                  "clay-inset text-[#9A94B0]/60 opacity-65";
+                optionClass = "clay-inset text-[#9A94B0]/60 opacity-65";
               }
             }
 
@@ -447,7 +804,7 @@ export function QuizMode({
                 type="button"
                 disabled={isAnswered}
                 onClick={() => handleSelectOption(option)}
-                className={`flex min-h-[54px] items-center justify-between gap-2 rounded-[20px] px-4 py-3 text-left text-sm font-bold transition-all ${optionClass} ${
+                className={`flex min-h-[54px] items-center justify-between gap-2 rounded-[20px] px-4 py-3 text-left text-sm font-bold ${optionClass} ${
                   quizType === "yomikata" ? "font-jp text-base" : ""
                 }`}
               >

@@ -104,10 +104,10 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
       )}
 
       <main
-        className={`mx-auto max-w-6xl px-3.5 sm:px-6 ${
+        className={`relative z-0 mx-auto max-w-6xl px-3.5 sm:px-6 ${
           showFocusedQuiz
             ? "py-3.5 pb-8 sm:py-4"
-            : "space-y-3.5 py-3.5 pb-14 sm:space-y-6 sm:py-6 sm:pb-16"
+            : "space-y-3.5 pt-4 pb-14 sm:space-y-6 sm:pt-6 sm:pb-16"
         }`}
       >
         {trimmedQuery ? (
