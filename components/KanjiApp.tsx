@@ -123,7 +123,7 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
       )}
 
       <main
-        className={`relative z-0 mx-auto max-w-6xl px-3.5 sm:px-6 ${
+        className={`relative mx-auto max-w-6xl px-3.5 sm:px-6 ${
           showFocusedQuiz
             ? "py-3.5 pb-8 sm:py-4"
             : "space-y-3 pt-3.5 pb-14 sm:space-y-4 sm:pt-4 sm:pb-16"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -475,121 +476,124 @@ export function QuizMode({
           Mulai Kuis
         </button>
 
-        {/* Custom Page Picker Modal */}
-        {pagePickerTarget && (
-          <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
-            onClick={() => setPagePickerTarget(null)}
-          >
+        {/* Custom Page Picker Modal (rendered in portal above sticky header) */}
+        {pagePickerTarget &&
+          typeof document !== "undefined" &&
+          createPortal(
             <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="page-picker-modal-title"
-              onClick={(e) => e.stopPropagation()}
-              className="clay-surface w-full max-w-sm rounded-[28px] p-5 text-left"
+              className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+              onClick={() => setPagePickerTarget(null)}
             >
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div>
-                  <h3
-                    id="page-picker-modal-title"
-                    className="text-base font-extrabold text-[#F4F2FA]"
-                  >
-                    {pagePickerTarget === "from"
-                      ? "Pilih Halaman Awal"
-                      : "Pilih Halaman Akhir"}
-                  </h3>
-                  <p className="text-[11px] font-medium text-[#9A94B0]">
-                    Rentang saat ini: Hal. {Math.min(rangeFrom, rangeTo)}–
-                    {Math.max(rangeFrom, rangeTo)} ({level.totalPages} halaman)
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setPagePickerTarget(null)}
-                  aria-label="Tutup pilihan halaman"
-                  className="clay-elevated flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9A94B0]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="no-scrollbar grid max-h-[55vh] grid-cols-4 gap-2 overflow-y-auto pb-1 sm:grid-cols-5">
-                {level.pages.map((p) => {
-                  const isSelected =
-                    pagePickerTarget === "from"
-                      ? p.page === rangeFrom
-                      : p.page === rangeTo;
-                  const inRange =
-                    p.page >= Math.min(rangeFrom, rangeTo) &&
-                    p.page <= Math.max(rangeFrom, rangeTo);
-
-                  return (
-                    <button
-                      key={p.page}
-                      type="button"
-                      onClick={() => {
-                        if (pagePickerTarget === "from") {
-                          handleFromChange(p.page);
-                        } else {
-                          handleToChange(p.page);
-                        }
-                        setPagePickerTarget(null);
-                      }}
-                      className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-[16px] px-2 py-1.5 text-center ${
-                        isSelected
-                          ? "text-white"
-                          : inRange
-                          ? `border ${level.accentBorderClass} ${level.accentSoftClass} ${level.accentTextClass}`
-                          : "clay-elevated text-[#F4F2FA]/85"
-                      }`}
-                      style={
-                        isSelected
-                          ? {
-                              background: level.accentBarStyle,
-                              boxShadow:
-                                "inset 1px 1px 2px rgba(255,255,255,0.24), 0 4px 10px rgba(0,0,0,0.3)",
-                            }
-                          : undefined
-                      }
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="page-picker-modal-title"
+                onClick={(e) => e.stopPropagation()}
+                className="clay-surface w-full max-w-sm rounded-[28px] p-5 text-left"
+              >
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <div>
+                    <h3
+                      id="page-picker-modal-title"
+                      className="text-base font-extrabold text-[#F4F2FA]"
                     >
-                      <span className="text-sm font-extrabold leading-tight">
-                        {p.page}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold ${
-                          isSelected ? "text-white/80" : "text-[#9A94B0]"
-                        }`}
-                      >
-                        {p.items.length} item
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {pagePickerTarget === "from"
+                        ? "Pilih Halaman Awal"
+                        : "Pilih Halaman Akhir"}
+                    </h3>
+                    <p className="text-[11px] font-medium text-[#9A94B0]">
+                      Rentang saat ini: Hal. {Math.min(rangeFrom, rangeTo)}–
+                      {Math.max(rangeFrom, rangeTo)} ({level.totalPages} halaman)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPagePickerTarget(null)}
+                    aria-label="Tutup pilihan halaman"
+                    className="clay-elevated flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9A94B0]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
-              <div className="mt-4 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRangeFrom(1);
-                    setRangeTo(level.totalPages);
-                    setPagePickerTarget(null);
-                  }}
-                  className="clay-elevated h-10 flex-1 cursor-pointer rounded-[16px] px-3 text-xs font-bold text-[#F4F2FA]"
-                >
-                  Semua Halaman (1–{level.totalPages})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPagePickerTarget(null)}
-                  className="h-10 cursor-pointer rounded-[16px] px-4 text-xs font-bold text-[#9A94B0]"
-                >
-                  Tutup
-                </button>
+                <div className="no-scrollbar grid max-h-[55vh] grid-cols-4 gap-2 overflow-y-auto pb-1 sm:grid-cols-5">
+                  {level.pages.map((p) => {
+                    const isSelected =
+                      pagePickerTarget === "from"
+                        ? p.page === rangeFrom
+                        : p.page === rangeTo;
+                    const inRange =
+                      p.page >= Math.min(rangeFrom, rangeTo) &&
+                      p.page <= Math.max(rangeFrom, rangeTo);
+
+                    return (
+                      <button
+                        key={p.page}
+                        type="button"
+                        onClick={() => {
+                          if (pagePickerTarget === "from") {
+                            handleFromChange(p.page);
+                          } else {
+                            handleToChange(p.page);
+                          }
+                          setPagePickerTarget(null);
+                        }}
+                        className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-[16px] px-2 py-1.5 text-center ${
+                          isSelected
+                            ? "text-white"
+                            : inRange
+                            ? `border ${level.accentBorderClass} ${level.accentSoftClass} ${level.accentTextClass}`
+                            : "clay-elevated text-[#F4F2FA]/85"
+                        }`}
+                        style={
+                          isSelected
+                            ? {
+                                background: level.accentBarStyle,
+                                boxShadow:
+                                  "inset 1px 1px 2px rgba(255,255,255,0.24), 0 4px 10px rgba(0,0,0,0.3)",
+                              }
+                            : undefined
+                        }
+                      >
+                        <span className="text-sm font-extrabold leading-tight">
+                          {p.page}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold ${
+                            isSelected ? "text-white/80" : "text-[#9A94B0]"
+                          }`}
+                        >
+                          {p.items.length} item
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRangeFrom(1);
+                      setRangeTo(level.totalPages);
+                      setPagePickerTarget(null);
+                    }}
+                    className="clay-elevated h-10 flex-1 cursor-pointer rounded-[16px] px-3 text-xs font-bold text-[#F4F2FA]"
+                  >
+                    Semua Halaman (1–{level.totalPages})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPagePickerTarget(null)}
+                    className="h-10 cursor-pointer rounded-[16px] px-4 text-xs font-bold text-[#9A94B0]"
+                  >
+                    Tutup
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
       </div>
     );
   }
