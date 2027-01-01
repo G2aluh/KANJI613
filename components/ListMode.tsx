@@ -105,13 +105,11 @@ export function ListMode({
                   allPermanent ? "text-sky-200" : "text-emerald-200"
                 }`}
               >
-                {allPermanent
-                  ? `Halaman ${pageNumber} Sudah Dihafal Permanen!`
-                  : `Halaman ${pageNumber} Sudah Dihafal!`}
+                {`Halaman ${pageNumber} Sudah Dihafal!`}
               </p>
               <p className="text-xs text-[#9A94B0]">
                 {allPermanent
-                  ? `Seluruh ${items.length} kanji di halaman ini sudah hafal permanen.`
+                  ? `Seluruh ${items.length} kanji di halaman ini sudah hafal.`
                   : `Semua ${items.length} kanji sudah ditandai hafal. Kanji sementara akan muncul lagi setelah 1 jam.`}
               </p>
             </div>
@@ -243,7 +241,7 @@ export function ListMode({
                       {memorized && permanent && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
                           <InfinityIcon className="h-3 w-3" />
-                          Permanen
+                          Hafal
                         </span>
                       )}
                       {memorized && !permanent && (
@@ -375,7 +373,7 @@ export function ListMode({
                     {memorized ? (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        {permanent ? "Hafal Permanen" : "Sudah Hafal"}
+                        {permanent ? "Hafal" : "Sudah Hafal"}
                       </>
                     ) : (
                       <>

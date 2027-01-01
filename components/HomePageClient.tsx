@@ -129,7 +129,7 @@ export function HomePageClient() {
                 {mounted && grandTotalPermanent > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
                     <InfinityIcon className="h-3 w-3" />
-                    {grandTotalPermanent} permanen
+                    {grandTotalPermanent} hafal
                   </span>
                 )}
                 {mounted && grandTotalDue > 0 && (
@@ -235,7 +235,7 @@ export function HomePageClient() {
                           {stats.permanent > 0 && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
                               <InfinityIcon className="h-3 w-3" />
-                              {stats.permanent} permanen
+                              {stats.permanent} hafal
                             </span>
                           )}
                           {stats.due > 0 && (
@@ -278,7 +278,7 @@ export function HomePageClient() {
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-[#9A94B0]">
               Hafal pertama disimpan sementara 60 menit (hijau). Setelah review
-              ulang dan dihafal lagi, status menjadi permanen (biru).
+              ulang dan dihafal lagi, status menjadi hafal (biru).
             </p>
           </div>
 

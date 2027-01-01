@@ -139,7 +139,7 @@ export function SearchResults({
                     {memorized ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        {permanent ? "Hafal Permanen" : "Sudah Hafal"}
+                        {permanent ? "Hafal" : "Sudah Hafal"}
                       </>
                     ) : (
                       <>
@@ -152,7 +152,7 @@ export function SearchResults({
                   {memorized && permanent && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-400">
                       <InfinityIcon className="h-3 w-3" />
-                      Permanen
+                      Hafal
                     </span>
                   )}
                   {memorized && !permanent && (

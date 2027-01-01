@@ -94,7 +94,7 @@ export function PageSelector({
                   : undefined
               }
               title={`Halaman ${p.page}: ${stats.memorized}/${stats.total} hafal${
-                stats.permanent > 0 ? ` (${stats.permanent} permanen)` : ""
+                stats.permanent > 0 ? ` (${stats.permanent} hafal)` : ""
               }${stats.due > 0 ? `, ${stats.due} perlu review` : ""}`}
             >
               {/* Due review indicator dot */}
@@ -107,17 +107,7 @@ export function PageSelector({
 
               <div className="flex items-center gap-1 text-xs font-extrabold">
                 <span>{p.page}</span>
-                {isComplete && (
-                  <Check
-                    className={`h-3 w-3 ${
-                      isActive
-                        ? "text-white"
-                        : isAllPermanent
-                        ? "text-sky-300"
-                        : "text-emerald-300"
-                    }`}
-                  />
-                )}
+                
               </div>
 
               <span

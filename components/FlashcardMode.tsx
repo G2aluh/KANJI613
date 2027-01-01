@@ -222,7 +222,7 @@ export function FlashcardMode({
         >
           <span className="font-jp">{toast.kanji}</span>{" "}
           {toast.type === "permanent"
-            ? "diingat permanen!"
+            ? "sudah hafal!"
             : "ditandai hafal!"}
         </p>
         <p className="text-xs font-medium text-[#9A94B0]">
@@ -290,7 +290,7 @@ export function FlashcardMode({
           {allPermanent ? (
             <>
               <InfinityIcon className="h-3.5 w-3.5" />
-              Hafal Permanen
+              Hafal
             </>
           ) : (
             <>
@@ -301,9 +301,7 @@ export function FlashcardMode({
         </span>
 
         <h2 className="mt-3 text-xl font-extrabold text-[#F4F2FA] sm:text-2xl">
-          {allPermanent
-            ? `Halaman ${pageNumber} Sudah Dihafal Permanen!`
-            : `Halaman ${pageNumber} Sudah Dihafal!`}
+          Halaman {pageNumber} Sudah Dihafal!
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#9A94B0]">
           {allPermanent ? (
@@ -312,7 +310,7 @@ export function FlashcardMode({
               <span className="font-bold text-sky-300">
                 {items.length} kanji
               </span>{" "}
-              di halaman ini sudah hafal permanen sehingga tidak muncul lagi di
+              di halaman ini sudah hafal sehingga tidak muncul lagi di
               flashcard.
             </>
           ) : (
@@ -323,7 +321,7 @@ export function FlashcardMode({
               </span>{" "}
               sudah dihafal (
               <span className="font-bold text-sky-300">
-                {hiddenPermanentCount} permanen
+                {hiddenPermanentCount} hafal
               </span>
               ,{" "}
               <span className="font-bold text-emerald-300">
