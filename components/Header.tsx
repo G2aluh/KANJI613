@@ -21,6 +21,7 @@ interface HeaderProps {
   totalDueReview: number;
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  onReviewClick?: () => void;
   onResetCurrentLevel: () => void;
   onResetAllLevels: () => void;
   mounted: boolean;
@@ -32,6 +33,7 @@ export function Header({
   totalDueReview,
   searchQuery,
   onSearchChange,
+  onReviewClick,
   onResetCurrentLevel,
   onResetAllLevels,
   mounted,
@@ -78,7 +80,7 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0D0C14] shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
-        <div className="mx-auto max-w-6xl px-3.5 py-2.5 sm:px-6 sm:py-3.5">
+        <div className="mx-auto max-w-6xl px-3.5 py-2.5 sm:px-6 sm:py-2.5">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
             {/* Brand + Level Switcher + Mobile Action Icons */}
             <div className="flex items-center justify-between gap-2">
@@ -252,7 +254,7 @@ export function Header({
           </div>
 
           {/* Inset Pill Progress Bar */}
-          <div className="mt-2 flex flex-col gap-1 sm:mt-3 sm:gap-1.5">
+          <div className="mt-2 flex flex-col gap-1 sm:mt-2 sm:gap-1">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#F4F2FA]">
@@ -262,10 +264,15 @@ export function Header({
               </div>
 
               {mounted && totalDueReview > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                <button
+                  type="button"
+                  onClick={onReviewClick}
+                  title="Tampilkan kanji yang perlu di-review ulang"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-400/25"
+                >
                   <Clock className="h-3 w-3" />
                   {totalDueReview} perlu review
-                </span>
+                </button>
               )}
             </div>
             <div className="clay-inset h-2 w-full overflow-hidden rounded-full p-0.5 sm:h-2.5">

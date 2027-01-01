@@ -25,6 +25,8 @@ interface ListModeProps {
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
   onGoToPage?: (page: number) => void;
+  filter?: ListFilter;
+  onFilterChange?: (filter: ListFilter) => void;
 }
 
 export function ListMode({
@@ -37,26 +39,38 @@ export function ListMode({
   getRemainingMs,
   onToggleMemorized,
   onGoToPage,
+  filter: controlledFilter,
+  onFilterChange,
 }: ListModeProps) {
-  const [filter, setFilter] = useState<ListFilter>("all");
+  const [internalFilter, setInternalFilter] = useState<ListFilter>("all");
+  const filter = controlledFilter ?? internalFilter;
+  const setFilter = (next: ListFilter) => {
+    if (onFilterChange) onFilterChange(next);
+    else setInternalFilter(next);
+  };
 
   const counts = useMemo(() => {
     let memorized = 0;
     let unmemorized = 0;
     let permanent = 0;
+    let due = 0;
     for (const item of items) {
       if (isMemorized(item.no)) memorized += 1;
       else unmemorized += 1;
       if (isPermanent(item.no)) permanent += 1;
+      if (isDueReview(item.no)) due += 1;
     }
-    return { all: items.length, unmemorized, memorized, permanent };
-  }, [items, isMemorized, isPermanent]);
+    return { all: items.length, unmemorized, memorized, permanent, due };
+  }, [items, isMemorized, isPermanent, isDueReview]);
 
   const allMemorized = items.length > 0 && counts.memorized === items.length;
   const allPermanent = items.length > 0 && counts.permanent === items.length;
   const hasNextPage = pageNumber < level.totalPages;
 
   const filteredItems = useMemo(() => {
+    if (filter === "review") {
+      return items.filter((item) => isDueReview(item.no));
+    }
     if (filter === "memorized") {
       return items.filter((item) => isMemorized(item.no));
     }
@@ -64,7 +78,9 @@ export function ListMode({
       return items.filter((item) => !isMemorized(item.no));
     }
     return items;
-  }, [items, filter, isMemorized]);
+  }, [items, filter, isMemorized, isDueReview]);
+
+  const showReviewFilter = filter === "review" || counts.due > 0;
 
   const filters: { id: ListFilter; label: string; count: number; hint?: string }[] = [
     { id: "all", label: "Semua", count: counts.all },
@@ -75,6 +91,9 @@ export function ListMode({
       count: counts.memorized,
       hint: "muncul lagi 1 jam",
     },
+    ...(showReviewFilter
+      ? [{ id: "review" as const, label: "Review", count: counts.due }]
+      : []),
   ];
 
   return (
@@ -133,19 +152,30 @@ export function ListMode({
       )}
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <div
+        className={`grid gap-2 sm:flex sm:flex-wrap sm:items-center ${
+          showReviewFilter ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"
+        }`}
+      >
         {filters.map((f) => {
           const active = filter === f.id;
+          const isReview = f.id === "review";
           return (
             <button
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
               className={`clay-pressable inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition-colors sm:px-3.5 sm:py-2 sm:text-sm ${
-                active ? "text-white" : "clay-elevated text-[#9A94B0]"
+                active
+                  ? isReview
+                    ? "border border-amber-400/50 bg-amber-500/20 text-amber-200"
+                    : "text-white"
+                  : isReview
+                  ? "border border-amber-400/25 bg-amber-500/10 text-amber-300"
+                  : "clay-elevated text-[#9A94B0]"
               }`}
               style={
-                active
+                active && !isReview
                   ? {
                       background: level.accentBarStyle,
                       boxShadow:
@@ -181,12 +211,16 @@ export function ListMode({
             <Sparkles className="h-5 w-5" />
           </div>
           <p className="mt-3 text-sm font-bold text-[#F4F2FA]">
-            {filter === "unmemorized"
+            {filter === "review"
+              ? "Tidak ada kanji yang perlu di-review ulang di halaman ini."
+              : filter === "unmemorized"
               ? "Hebat! Semua kanji di halaman ini sudah hafal."
               : "Belum ada kanji yang ditandai hafal di halaman ini."}
           </p>
           <p className="mt-1 text-xs text-[#9A94B0]">
-            {filter === "unmemorized"
+            {filter === "review"
+              ? "Semua kanji review di halaman ini sudah selesai ditandai hafal."
+              : filter === "unmemorized"
               ? "Kanji sementara akan otomatis kembali ke sini setelah 1 jam untuk review ulang."
               : "Klik tombol 'Tandai Hafal' pada kartu kanji untuk mulai melacak progress."}
           </p>

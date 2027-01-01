@@ -86,7 +86,7 @@ export interface LevelConfig {
 }
 
 export type StudyMode = "list" | "flashcard" | "quiz";
-export type ListFilter = "all" | "unmemorized" | "memorized";
+export type ListFilter = "all" | "unmemorized" | "memorized" | "review";
 export type QuizType = "imi" | "yomikata";
 
 export interface KanjiProgressEntry {

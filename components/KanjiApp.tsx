@@ -10,7 +10,7 @@ import { QuizMode } from "@/components/QuizMode";
 import { SearchResults } from "@/components/SearchResults";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { getLevelConfig, getLevelPageItems } from "@/lib/kanji-data";
-import type { LevelId, StudyMode } from "@/types/kanji";
+import type { LevelId, ListFilter, StudyMode } from "@/types/kanji";
 
 interface KanjiAppProps {
   levelId: LevelId;
@@ -20,6 +20,7 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
   const level = getLevelConfig(levelId);
   const [currentPage, setCurrentPage] = useState(1);
   const [mode, setMode] = useState<StudyMode>("list");
+  const [listFilter, setListFilter] = useState<ListFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isQuizActive, setIsQuizActive] = useState(false);
 
@@ -75,7 +76,24 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
     setCurrentPage(page);
     setSearchQuery("");
     setMode("list");
+    setListFilter("all");
     setIsQuizActive(false);
+  };
+
+  const handleReviewClick = () => {
+    setSearchQuery("");
+    setIsQuizActive(false);
+    setMode("list");
+    setListFilter("review");
+    const currentHasDue = getPageStats(currentPage).due > 0;
+    if (!currentHasDue) {
+      const firstDuePage = level.pages.find(
+        (p) => getPageStats(p.page).due > 0
+      );
+      if (firstDuePage) {
+        setCurrentPage(firstDuePage.page);
+      }
+    }
   };
 
   const handleChangeMode = (nextMode: StudyMode) => {
@@ -97,6 +115,7 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
           totalDueReview={totalDueReview}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onReviewClick={handleReviewClick}
           onResetCurrentLevel={resetProgress}
           onResetAllLevels={resetAllLevels}
           mounted={mounted}
@@ -107,7 +126,7 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
         className={`relative z-0 mx-auto max-w-6xl px-3.5 sm:px-6 ${
           showFocusedQuiz
             ? "py-3.5 pb-8 sm:py-4"
-            : "space-y-3.5 pt-4 pb-14 sm:space-y-6 sm:pt-6 sm:pb-16"
+            : "space-y-3 pt-3.5 pb-14 sm:space-y-4 sm:pt-4 sm:pb-16"
         }`}
       >
         {trimmedQuery ? (
@@ -128,10 +147,12 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
             {!showFocusedQuiz && (
               <>
                 <PageSelector
+                  key={`pages-${mode}`}
                   level={level}
                   currentPage={currentPage}
                   onSelectPage={setCurrentPage}
                   getPageStats={getPageStats}
+                  defaultCollapsed={mode !== "list"}
                 />
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -165,6 +186,8 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
                   getRemainingMs={getRemainingMs}
                   onToggleMemorized={toggleMemorized}
                   onGoToPage={setCurrentPage}
+                  filter={listFilter}
+                  onFilterChange={setListFilter}
                 />
               )}
 

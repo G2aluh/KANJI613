@@ -194,7 +194,7 @@ export function FlashcardMode({
       key={toast.id}
       role="status"
       aria-live="polite"
-      className={`clay-surface fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-[22px] border px-4 py-3 ${
+      className={`clay-surface fixed bottom-5 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-[22px] border px-4 py-3 sm:right-5 ${
         toast.type === "permanent"
           ? "border-sky-500/50 bg-[#121c29]"
           : "border-emerald-500/50 bg-[#11201b]"

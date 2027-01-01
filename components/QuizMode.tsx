@@ -647,7 +647,7 @@ export function QuizMode({
             <button
               type="button"
               onClick={() => startQuiz(quizType)}
-              className="clay-pressable flex h-12 flex-1 items-center justify-center gap-2 rounded-[18px] text-sm font-extrabold text-white"
+              className="clay-pressable flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[18px] text-sm font-extrabold text-white sm:flex-1"
               style={{
                 background: level.accentBarStyle,
                 boxShadow:
@@ -660,7 +660,7 @@ export function QuizMode({
             <button
               type="button"
               onClick={exitQuiz}
-              className="clay-elevated clay-pressable flex h-12 flex-1 items-center justify-center rounded-[18px] text-sm font-bold text-[#F4F2FA]"
+              className="clay-elevated clay-pressable flex h-12 w-full shrink-0 items-center justify-center rounded-[18px] text-sm font-bold text-[#F4F2FA] sm:flex-1"
             >
               Kembali
             </button>
