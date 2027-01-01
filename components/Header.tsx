@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Clock,
   Flower2,
-  Infinity as InfinityIcon,
   RotateCcw,
   Search,
   X,
@@ -18,7 +17,7 @@ import type { LevelConfig } from "@/types/kanji";
 interface HeaderProps {
   level: LevelConfig;
   totalMemorized: number;
-  totalPermanent: number;
+  totalPermanent?: number;
   totalDueReview: number;
   searchQuery: string;
   onSearchChange: (value: string) => void;
@@ -30,7 +29,6 @@ interface HeaderProps {
 export function Header({
   level,
   totalMemorized,
-  totalPermanent,
   totalDueReview,
   searchQuery,
   onSearchChange,
@@ -39,12 +37,22 @@ export function Header({
   mounted,
 }: HeaderProps) {
   const [showResetModal, setShowResetModal] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
 
   const percent =
     level.totalItems > 0
       ? Math.round((totalMemorized / level.totalItems) * 100)
       : 0;
+
+  const isMobileSearchVisible = mobileSearchOpen || Boolean(searchQuery);
+
+  useEffect(() => {
+    if (mobileSearchOpen) {
+      mobileSearchRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -54,7 +62,11 @@ export function Header({
         document.activeElement?.tagName !== "TEXTAREA"
       ) {
         e.preventDefault();
-        searchRef.current?.focus();
+        if (window.innerWidth < 768) {
+          setMobileSearchOpen(true);
+        } else {
+          searchRef.current?.focus();
+        }
       } else if (e.key === "Escape" && showResetModal) {
         setShowResetModal(false);
       }
@@ -66,30 +78,30 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0D0C14]/95">
-        <div className="mx-auto max-w-6xl px-3.5 py-3 sm:px-6 sm:py-3.5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            {/* Brand + Level Switcher */}
+        <div className="mx-auto max-w-6xl px-3.5 py-2.5 sm:px-6 sm:py-3.5">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+            {/* Brand + Level Switcher + Mobile Action Icons */}
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <Link
                   href="/"
-                  className="clay-pressable flex items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7C63C9]"
+                  className="clay-pressable flex items-center gap-2 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7C63C9]"
                   title="Kembali ke Home Shikashi"
                 >
                   <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[#F4F2FA] shadow-lg"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-[#F4F2FA] shadow-lg sm:h-10 sm:w-10"
                     style={{
                       background: level.accentBarStyle,
                       boxShadow: `inset 1.5px 1.5px 3px rgba(255,255,255,0.28), inset -2px -3px 5px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.4)`,
                     }}
                   >
-                    <Flower2 className="h-5 w-5" />
+                    <Flower2 className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-base font-extrabold leading-tight tracking-tight text-[#F4F2FA]">
+                    <span className="block text-sm font-extrabold leading-tight tracking-tight text-[#F4F2FA] sm:text-base">
                       Shikashi
                     </span>
-                    <span className="block text-[11px] font-medium text-[#9A94B0]">
+                    <span className="block text-[10px] font-medium text-[#9A94B0] sm:text-[11px]">
                       {level.title}
                     </span>
                   </div>
@@ -98,7 +110,7 @@ export function Header({
                 {/* Switch Level Pills */}
                 <nav
                   aria-label="Pilih level kanji"
-                  className="clay-inset ml-1 inline-flex items-center gap-1 rounded-full p-1"
+                  className="clay-inset ml-0.5 inline-flex items-center gap-0.5 rounded-full p-0.5 sm:ml-1 sm:gap-1 sm:p-1"
                 >
                   {LEVEL_ORDER.map((id) => {
                     const item = LEVELS[id];
@@ -107,7 +119,7 @@ export function Header({
                       <Link
                         key={id}
                         href={item.href}
-                        className={`clay-pressable inline-flex h-8 min-w-[40px] items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors sm:px-3 ${
+                        className={`clay-pressable inline-flex h-7 min-w-[36px] items-center justify-center rounded-full px-2 text-[11px] font-bold transition-colors sm:h-8 sm:min-w-[40px] sm:px-3 sm:text-xs ${
                           active
                             ? "text-[#F4F2FA]"
                             : "text-[#9A94B0]"
@@ -129,20 +141,79 @@ export function Header({
                 </nav>
               </div>
 
-              {/* Mobile reset button */}
-              <button
-                type="button"
-                onClick={() => setShowResetModal(true)}
-                className="clay-elevated clay-pressable inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[#9A94B0] md:hidden"
-                title="Reset Progress"
-                aria-label="Reset Progress"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
+              {/* Mobile Search & Reset icon buttons */}
+              <div className="flex items-center gap-1.5 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isMobileSearchVisible && !searchQuery) {
+                      setMobileSearchOpen(false);
+                    } else if (isMobileSearchVisible && searchQuery) {
+                      onSearchChange("");
+                      setMobileSearchOpen(false);
+                    } else {
+                      setMobileSearchOpen(true);
+                    }
+                  }}
+                  className={`clay-pressable inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl ${
+                    isMobileSearchVisible
+                      ? "text-white"
+                      : "clay-elevated text-[#9A94B0]"
+                  }`}
+                  style={
+                    isMobileSearchVisible
+                      ? { background: level.accentBarStyle }
+                      : undefined
+                  }
+                  title={isMobileSearchVisible ? "Tutup Pencarian" : "Cari Kanji"}
+                  aria-label={isMobileSearchVisible ? "Tutup Pencarian" : "Cari Kanji"}
+                >
+                  {isMobileSearchVisible ? (
+                    <X className="h-4 w-4" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowResetModal(true)}
+                  className="clay-elevated clay-pressable inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-[#9A94B0]"
+                  title="Reset Progress"
+                  aria-label="Reset Progress"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            {/* Search + Desktop Reset */}
-            <div className="flex items-center gap-2.5 md:w-[370px] lg:w-[440px]">
+            {/* Collapsible Mobile Search Bar */}
+            {isMobileSearchVisible && (
+              <div className="relative md:hidden">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A94B0]" />
+                <input
+                  ref={mobileSearchRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder={`Cari kanji, bacaan, arti di ${level.shortLabel}...`}
+                  className="clay-inset h-10 w-full rounded-full pl-10 pr-10 text-sm text-[#F4F2FA] placeholder-[#9A94B0]/70 focus:outline-none focus:ring-2 focus:ring-white/15"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange("")}
+                    className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#9A94B0]"
+                    aria-label="Hapus pencarian"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Desktop Search + Reset */}
+            <div className="hidden items-center gap-2.5 md:flex md:w-[370px] lg:w-[440px]">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A94B0]" />
                 <input
@@ -172,7 +243,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setShowResetModal(true)}
-                className="clay-elevated clay-pressable hidden h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-[#9A94B0] md:inline-flex"
+                className="clay-elevated clay-pressable inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-[#9A94B0]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -181,29 +252,23 @@ export function Header({
           </div>
 
           {/* Inset Pill Progress Bar */}
-          <div className="mt-3 flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-col gap-1 sm:mt-3 sm:gap-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#F4F2FA]">
                   {mounted ? totalMemorized : 0} / {level.totalItems} Hafal
                 </span>
                 <span className="text-[#9A94B0]">({mounted ? percent : 0}%)</span>
-                {mounted && totalPermanent > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-300">
-                    <InfinityIcon className="h-3 w-3" />
-                    {totalPermanent} hafal
-                  </span>
-                )}
               </div>
 
               {mounted && totalDueReview > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
                   <Clock className="h-3 w-3" />
-                  {totalDueReview} perlu review ulang
+                  {totalDueReview} perlu review
                 </span>
               )}
             </div>
-            <div className="clay-inset h-2.5 w-full overflow-hidden rounded-full p-0.5">
+            <div className="clay-inset h-2 w-full overflow-hidden rounded-full p-0.5 sm:h-2.5">
               <motion.div
                 className="h-full rounded-full"
                 style={{ background: level.accentBarStyle }}

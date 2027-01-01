@@ -69,17 +69,17 @@ export function ListMode({
 
   const filters: { id: ListFilter; label: string; count: number; hint?: string }[] = [
     { id: "all", label: "Semua", count: counts.all },
-    { id: "unmemorized", label: "Belum Hafal", count: counts.unmemorized },
+    { id: "unmemorized", label: "Belum", count: counts.unmemorized },
     {
       id: "memorized",
-      label: "Sudah Hafal",
+      label: "Hafal",
       count: counts.memorized,
       hint: "muncul lagi 1 jam",
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Page Completed Banner */}
       {allMemorized && (
         <motion.div
@@ -133,47 +133,45 @@ export function ListMode({
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {filters.map((f) => {
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`clay-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                  active ? "text-white" : "clay-elevated text-[#9A94B0]"
-                }`}
-                style={
-                  active
-                    ? {
-                        background: level.accentBarStyle,
-                        boxShadow:
-                          "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
-                      }
-                    : undefined
-                }
-              >
-                <span>{f.label}</span>
-                {f.hint && (
-                  <span className="hidden text-[11px] opacity-80 sm:inline">
-                    ({f.hint})
-                  </span>
-                )}
-                <span
-                  className={`ml-0.5 rounded-full px-2 py-0.5 text-[11px] ${
-                    active
-                      ? "bg-black/25 text-current"
-                      : "bg-black/30 text-[#9A94B0]"
-                  }`}
-                >
-                  {f.count}
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {filters.map((f) => {
+          const active = filter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`clay-pressable inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition-colors sm:px-3.5 sm:py-2 sm:text-sm ${
+                active ? "text-white" : "clay-elevated text-[#9A94B0]"
+              }`}
+              style={
+                active
+                  ? {
+                      background: level.accentBarStyle,
+                      boxShadow:
+                        "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+                    }
+                  : undefined
+              }
+            >
+              <span className="truncate">{f.label}</span>
+              {f.hint && (
+                <span className="hidden text-[11px] opacity-80 sm:inline">
+                  ({f.hint})
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              )}
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] sm:ml-0.5 sm:px-2 sm:text-[11px] ${
+                  active
+                    ? "bg-black/25 text-current"
+                    : "bg-black/30 text-[#9A94B0]"
+                }`}
+              >
+                {f.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Cards Grid */}

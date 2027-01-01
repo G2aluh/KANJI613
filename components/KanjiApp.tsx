@@ -105,7 +105,9 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
 
       <main
         className={`mx-auto max-w-6xl px-3.5 sm:px-6 ${
-          showFocusedQuiz ? "py-4 pb-8" : "space-y-6 py-6 pb-16"
+          showFocusedQuiz
+            ? "py-3.5 pb-8 sm:py-4"
+            : "space-y-3.5 py-3.5 pb-14 sm:space-y-6 sm:py-6 sm:pb-16"
         }`}
       >
         {trimmedQuery ? (
@@ -132,12 +134,12 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
                   getPageStats={getPageStats}
                 />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <div>
-                    <h2 className="text-lg font-extrabold tracking-tight text-[#F4F2FA]">
+                    <h2 className="text-base font-extrabold tracking-tight text-[#F4F2FA] sm:text-lg">
                       {level.title} — Halaman {currentPage}
                     </h2>
-                    <p className="text-xs font-medium text-[#9A94B0]">
+                    <p className="text-[11px] font-medium text-[#9A94B0] sm:text-xs">
                       {pageItems.length} kanji • No. {pageItems[0]?.no}–
                       {pageItems[pageItems.length - 1]?.no}
                     </p>

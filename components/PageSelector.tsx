@@ -25,21 +25,32 @@ export function PageSelector({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section className="clay-surface rounded-[28px] p-3.5 sm:p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#9A94B0]">
+    <section className="clay-surface rounded-[26px] p-3 sm:rounded-[28px] sm:p-4">
+      <div className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9A94B0] sm:text-xs">
             Pilih Halaman
           </span>
-          <span className="clay-inset rounded-full px-2.5 py-0.5 text-[11px] font-bold text-[#F4F2FA]">
-            Hal. {currentPage} / {level.totalPages}
+          <span className="clay-inset rounded-full px-2 py-0.5 text-[10px] font-bold text-[#F4F2FA] sm:px-2.5 sm:text-[11px]">
+            {currentPage}/{level.totalPages}
+          </span>
+          <span
+            className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300/90 sm:text-[11px]"
+            title="Titik kuning menandakan ada kanji yang perlu di-review ulang"
+          >
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">Perlu review</span>
+            <span className="sm:hidden">Review</span>
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="clay-elevated clay-pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-[#9A94B0]"
+          className="clay-elevated clay-pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold text-[#9A94B0] sm:h-9 sm:px-3 sm:text-xs"
         >
           {expanded ? (
             <>
@@ -59,7 +70,7 @@ export function PageSelector({
         className={
           expanded
             ? "grid grid-cols-4 gap-2 sm:grid-cols-7 lg:grid-cols-11"
-            : "custom-scrollbar flex gap-2 overflow-x-auto pb-1.5"
+            : "no-scrollbar flex gap-2 overflow-x-auto pb-0.5"
         }
       >
         {level.pages.map((p) => {
@@ -75,7 +86,7 @@ export function PageSelector({
               key={p.page}
               type="button"
               onClick={() => onSelectPage(p.page)}
-              className={`relative flex min-h-[58px] min-w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-[18px] px-2.5 py-2 text-center ${
+              className={`relative flex min-h-[52px] min-w-[56px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-[16px] px-2 py-1.5 text-center sm:min-h-[58px] sm:min-w-[60px] sm:rounded-[18px] sm:px-2.5 sm:py-2 ${
                 isActive
                   ? "text-[#F4F2FA]"
                   : isAllPermanent
