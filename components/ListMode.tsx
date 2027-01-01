@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
   CheckCircle2,
   Circle,
   Clock,
@@ -85,19 +84,21 @@ export function ListMode({
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`clay-surface flex flex-col gap-3 rounded-[26px] border p-4 sm:flex-row sm:items-center sm:justify-between ${
-            allPermanent ? "border-sky-500/45" : "border-emerald-500/45"
+          className={`flex flex-col gap-3 rounded-3xl border bg-[#181625] p-4 sm:flex-row sm:items-center sm:justify-between ${
+            allPermanent
+              ? "border-sky-400/15 shadow-[inset_3px_3px_8px_rgba(56,189,248,0.08),inset_-4px_-6px_12px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.5)]"
+              : "border-emerald-400/15 shadow-[inset_3px_3px_8px_rgba(52,211,153,0.08),inset_-4px_-6px_12px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.5)]"
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border bg-gradient-to-b shadow-[inset_2px_2px_5px_rgba(255,255,255,0.18),inset_-2px_-3px_6px_rgba(0,0,0,0.35),0_6px_12px_rgba(0,0,0,0.35)] ${
                 allPermanent
-                  ? "bg-sky-500/15 text-sky-400 ring-sky-500/30"
-                  : "bg-emerald-500/15 text-emerald-400 ring-emerald-500/30"
+                  ? "border-sky-400/20 from-sky-500/25 to-sky-900/40 text-sky-300"
+                  : "border-emerald-400/20 from-emerald-500/25 to-emerald-900/40 text-emerald-300"
               }`}
             >
-              <Trophy className="h-5 w-5" />
+              <Trophy className="h-5 w-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]" />
             </div>
             <div>
               <p
@@ -119,14 +120,13 @@ export function ListMode({
             <button
               type="button"
               onClick={() => onGoToPage(pageNumber + 1)}
-              className={`clay-pressable inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[18px] px-4 text-xs font-extrabold text-white sm:text-sm ${
+              className={`inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-gradient-to-b px-5 text-xs font-extrabold text-white transition-all hover:-translate-y-0.5 active:translate-y-[3px] sm:text-sm ${
                 allPermanent
-                  ? "bg-sky-600"
-                  : "bg-emerald-600"
+                  ? "from-sky-400 to-sky-600 shadow-[inset_2px_3px_6px_rgba(255,255,255,0.3),inset_-2px_-3px_6px_rgba(0,0,0,0.22),0_4px_0_#0369a1,0_10px_18px_-4px_rgba(14,165,233,0.45)] active:shadow-[inset_2px_3px_6px_rgba(0,0,0,0.25),0_1px_0_#0369a1,0_4px_8px_rgba(0,0,0,0.3)]"
+                  : "from-emerald-400 to-emerald-600 shadow-[inset_2px_3px_6px_rgba(255,255,255,0.3),inset_-2px_-3px_6px_rgba(0,0,0,0.22),0_4px_0_#047857,0_10px_18px_-4px_rgba(16,185,129,0.45)] active:shadow-[inset_2px_3px_6px_rgba(0,0,0,0.25),0_1px_0_#047857,0_4px_8px_rgba(0,0,0,0.3)]"
               }`}
             >
-              <span>Halaman {pageNumber + 1}</span>
-              <ArrowRight className="h-4 w-4" />
+              Halaman {pageNumber + 1}
             </button>
           )}
         </motion.div>

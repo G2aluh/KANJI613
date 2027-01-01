@@ -338,11 +338,14 @@ export function FlashcardMode({
             <button
               type="button"
               onClick={() => onGoToPage(pageNumber + 1)}
-              className={`clay-pressable flex h-12 w-full items-center justify-center gap-2 rounded-[18px] text-sm font-extrabold text-white ${
-                allPermanent
-                  ? "bg-sky-600"
-                  : "bg-emerald-600"
-              }`}
+              className="clay-pressable flex h-11 w-full items-center justify-center gap-2 rounded-[18px] text-sm font-bold text-white"
+              style={{
+                background: allPermanent
+                  ? "linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)"
+                  : "linear-gradient(90deg, #047857 0%, #10b981 100%)",
+                boxShadow:
+                  "inset 1px 1px 2px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.3)",
+              }}
             >
               <span>Lanjut ke Halaman {pageNumber + 1}</span>
               <ArrowRight className="h-4 w-4" />
