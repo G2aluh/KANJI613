@@ -20,12 +20,8 @@ import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { LevelConfig, NormalizedKanjiItem } from "@/types/kanji";
 
-const REVIEW_OPTIONS = [
-  { label: "30 dtk", ms: 30 * 1000 },
-  { label: "1 menit", ms: 60 * 1000 },
-  { label: "10 menit", ms: 10 * 60 * 1000 },
-  { label: "40 menit", ms: 40 * 60 * 1000 },
-] as const;
+const REVIEW_DURATION_MS = 30 * 60 * 1000;
+const REVIEW_DURATION_LABEL = "30 menit";
 
 interface FlashcardModeProps {
   level: LevelConfig;
@@ -71,7 +67,6 @@ export function FlashcardMode({
   const [shuffleOrder, setShuffleOrder] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [showReviewOptions, setShowReviewOptions] = useState(false);
   const [toast, setToast] = useState<{
     id: number;
     kanji: string;
@@ -117,7 +112,6 @@ export function FlashcardMode({
       } else {
         onToggleMemorized(item.no);
       }
-      setShowReviewOptions(false);
       setIsFlipped(false);
       triggerToast(item.kanji, "permanent");
     },
@@ -125,15 +119,14 @@ export function FlashcardMode({
   );
 
   const handleScheduleReview = useCallback(
-    (item: NormalizedKanjiItem, durationMs: number, label: string) => {
+    (item: NormalizedKanjiItem) => {
       if (onScheduleReview) {
-        onScheduleReview(item.no, durationMs);
+        onScheduleReview(item.no, REVIEW_DURATION_MS);
       } else {
         onToggleMemorized(item.no);
       }
-      setShowReviewOptions(false);
       setIsFlipped(false);
-      triggerToast(item.kanji, "temporary", label);
+      triggerToast(item.kanji, "temporary", REVIEW_DURATION_LABEL);
     },
     [onScheduleReview, onToggleMemorized, triggerToast]
   );
@@ -168,14 +161,12 @@ export function FlashcardMode({
   const handleNext = useCallback(() => {
     if (deck.length === 0) return;
     setIsFlipped(false);
-    setShowReviewOptions(false);
     setIndex((prev) => (prev + 1) % deck.length);
   }, [deck.length]);
 
   const handlePrev = useCallback(() => {
     if (deck.length === 0) return;
     setIsFlipped(false);
-    setShowReviewOptions(false);
     setIndex((prev) => (prev - 1 + deck.length) % deck.length);
   }, [deck.length]);
 
@@ -219,12 +210,12 @@ export function FlashcardMode({
         handleMarkMemorized(current);
       } else if (e.key.toLowerCase() === "t") {
         e.preventDefault();
-        setShowReviewOptions((prev) => !prev);
+        handleScheduleReview(current);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [current, handleNext, handlePrev, handleMarkMemorized]);
+  }, [current, handleNext, handlePrev, handleMarkMemorized, handleScheduleReview]);
 
   const toastElement = toast ? (
     <div
@@ -680,13 +671,8 @@ export function FlashcardMode({
 
           <button
             type="button"
-            onClick={() => setShowReviewOptions((prev) => !prev)}
-            aria-expanded={showReviewOptions}
-            className={`clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] border text-sm font-extrabold ${
-              showReviewOptions
-                ? "border-amber-400/60 bg-amber-500/20 text-amber-200"
-                : "border-amber-400/35 bg-amber-500/12 text-amber-300"
-            }`}
+            onClick={() => handleScheduleReview(current)}
+            className="clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] border border-amber-400/35 bg-amber-500/12 text-sm font-extrabold text-amber-300"
           >
             <Clock className="h-4 w-4 shrink-0" />
             <span>Tinjau</span>
@@ -702,39 +688,6 @@ export function FlashcardMode({
             <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         </div>
-
-        {/* Review Interval Options */}
-        {showReviewOptions && (
-          <div className="clay-surface rounded-[22px] border border-amber-400/25 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-                Tinjau lagi dalam:
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowReviewOptions(false)}
-                aria-label="Tutup opsi tinjau"
-                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#9A94B0]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {REVIEW_OPTIONS.map((opt) => (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() =>
-                    handleScheduleReview(current, opt.ms, opt.label)
-                  }
-                  className="clay-elevated flex h-10 cursor-pointer items-center justify-center rounded-[14px] border border-amber-400/20 px-1.5 text-xs font-extrabold text-[#F4F2FA]"
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Keyboard hints (desktop) */}
