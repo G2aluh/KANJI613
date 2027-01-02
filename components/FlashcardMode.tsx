@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Circle,
   Clock,
   Infinity as InfinityIcon,
   LayoutGrid,
@@ -21,6 +20,13 @@ import { formatRemainingTime } from "@/lib/kanji-data";
 import { speakJapanese } from "@/lib/speech";
 import type { LevelConfig, NormalizedKanjiItem } from "@/types/kanji";
 
+const REVIEW_OPTIONS = [
+  { label: "30 dtk", ms: 30 * 1000 },
+  { label: "1 menit", ms: 60 * 1000 },
+  { label: "10 menit", ms: 10 * 60 * 1000 },
+  { label: "40 menit", ms: 40 * 60 * 1000 },
+] as const;
+
 interface FlashcardModeProps {
   level: LevelConfig;
   items: NormalizedKanjiItem[];
@@ -30,6 +36,8 @@ interface FlashcardModeProps {
   isDueReview: (no: number) => boolean;
   getRemainingMs: (no: number) => number;
   onToggleMemorized: (no: number) => void;
+  onMarkPermanent?: (no: number) => void;
+  onScheduleReview?: (no: number, durationMs: number) => void;
   onGoToPage?: (page: number) => void;
   onGoToQuiz?: () => void;
   onGoToList?: () => void;
@@ -53,6 +61,8 @@ export function FlashcardMode({
   isDueReview,
   getRemainingMs,
   onToggleMemorized,
+  onMarkPermanent,
+  onScheduleReview,
   onGoToPage,
   onGoToQuiz,
   onGoToList,
@@ -61,10 +71,12 @@ export function FlashcardMode({
   const [shuffleOrder, setShuffleOrder] = useState<number[]>([]);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [showReviewOptions, setShowReviewOptions] = useState(false);
   const [toast, setToast] = useState<{
     id: number;
     kanji: string;
     type: "temporary" | "permanent";
+    label?: string;
   } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -76,6 +88,20 @@ export function FlashcardMode({
     setToast(null);
   }, []);
 
+  const triggerToast = useCallback(
+    (kanji: string, type: "temporary" | "permanent", label?: string) => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({ id: Date.now(), kanji, type, label });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 3500);
+    },
+    []
+  );
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
@@ -86,24 +112,30 @@ export function FlashcardMode({
 
   const handleMarkMemorized = useCallback(
     (item: NormalizedKanjiItem) => {
-      const wasDue = isDueReview(item.no);
-      onToggleMemorized(item.no);
-      setIsFlipped(false);
-
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
+      if (onMarkPermanent) {
+        onMarkPermanent(item.no);
+      } else {
+        onToggleMemorized(item.no);
       }
-      setToast({
-        id: Date.now(),
-        kanji: item.kanji,
-        type: wasDue ? "permanent" : "temporary",
-      });
-      toastTimerRef.current = window.setTimeout(() => {
-        setToast(null);
-        toastTimerRef.current = null;
-      }, 3500);
+      setShowReviewOptions(false);
+      setIsFlipped(false);
+      triggerToast(item.kanji, "permanent");
     },
-    [isDueReview, onToggleMemorized]
+    [onMarkPermanent, onToggleMemorized, triggerToast]
+  );
+
+  const handleScheduleReview = useCallback(
+    (item: NormalizedKanjiItem, durationMs: number, label: string) => {
+      if (onScheduleReview) {
+        onScheduleReview(item.no, durationMs);
+      } else {
+        onToggleMemorized(item.no);
+      }
+      setShowReviewOptions(false);
+      setIsFlipped(false);
+      triggerToast(item.kanji, "temporary", label);
+    },
+    [onScheduleReview, onToggleMemorized, triggerToast]
   );
 
   // Exclude all currently memorized kanji (both permanent and active 60m cooldown)
@@ -136,12 +168,14 @@ export function FlashcardMode({
   const handleNext = useCallback(() => {
     if (deck.length === 0) return;
     setIsFlipped(false);
+    setShowReviewOptions(false);
     setIndex((prev) => (prev + 1) % deck.length);
   }, [deck.length]);
 
   const handlePrev = useCallback(() => {
     if (deck.length === 0) return;
     setIsFlipped(false);
+    setShowReviewOptions(false);
     setIndex((prev) => (prev - 1 + deck.length) % deck.length);
   }, [deck.length]);
 
@@ -183,6 +217,9 @@ export function FlashcardMode({
       } else if (e.key.toLowerCase() === "h") {
         e.preventDefault();
         handleMarkMemorized(current);
+      } else if (e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        setShowReviewOptions((prev) => !prev);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -194,7 +231,7 @@ export function FlashcardMode({
       key={toast.id}
       role="status"
       aria-live="polite"
-      className={`clay-surface fixed bottom-5 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-[22px] border px-4 py-3 sm:right-5 ${
+      className={`clay-surface fixed left-4 right-4 top-3 z-50 flex items-center gap-3 rounded-[22px] border px-4 py-3 sm:bottom-5 sm:left-auto sm:right-5 sm:top-auto sm:w-full sm:max-w-sm ${
         toast.type === "permanent"
           ? "border-sky-500/50 bg-[#121c29]"
           : "border-emerald-500/50 bg-[#11201b]"
@@ -228,7 +265,7 @@ export function FlashcardMode({
         <p className="text-xs font-medium text-[#9A94B0]">
           {toast.type === "permanent"
             ? "Bisa dicek kembali di mode Daftar."
-            : "Akan ditinjau ulang 1 jam lagi."}
+            : `Akan muncul lagi untuk ditinjau dalam ${toast.label ?? "1 jam"}.`}
         </p>
       </div>
 
@@ -402,13 +439,11 @@ export function FlashcardMode({
           <span className="text-[#9A94B0]">• Hal. {pageNumber}</span>
           {hiddenCooldownCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-              <Clock className="h-3 w-3" />
-              {hiddenCooldownCount} tinjau ulang
+              {hiddenCooldownCount} tinjau
             </span>
           )}
           {hiddenPermanentCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
-              <InfinityIcon className="h-3 w-3" />
               {hiddenPermanentCount} hafal
             </span>
           )}
@@ -617,57 +652,89 @@ export function FlashcardMode({
       </div>
 
       {/* Controls — arrow-only on mobile */}
-      <div className="grid grid-cols-[54px_1fr_54px] gap-2.5 sm:grid-cols-3">
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Sebelumnya"
-          className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA]"
-        >
-          <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
-          <span className="hidden sm:inline">Sebelumnya</span>
-        </button>
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-[48px_1fr_1fr_48px] gap-2 sm:grid-cols-[auto_1fr_1fr_auto] sm:gap-2.5">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Sebelumnya"
+            className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA] sm:px-4"
+          >
+            <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Sebelumnya</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => handleMarkMemorized(current)}
-          className={`clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-extrabold transition-colors ${
-            memorized
-              ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
-              : "text-white"
-          }`}
-          style={
-            !memorized
-              ? {
-                  background: level.accentBarStyle,
-                  boxShadow:
-                    "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), inset -2px -3px 5px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.3)",
-                }
-              : undefined
-          }
-        >
-          {memorized ? (
-            <>
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Hafal</span>
-            </>
-          ) : (
-            <>
-              <Circle className="h-4 w-4" />
-              <span>{due ? "Hafal Lagi" : "Tandai Hafal"}</span>
-            </>
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() => handleMarkMemorized(current)}
+            className="clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-extrabold text-white"
+            style={{
+              background: "linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)",
+              boxShadow:
+                "inset 1.5px 1.5px 3px rgba(255,255,255,0.24), inset -2px -3px 5px rgba(0,0,0,0.28), 0 6px 14px rgba(0,0,0,0.3)",
+            }}
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>Hafal</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Berikutnya"
-          className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA]"
-        >
-          <span className="hidden sm:inline">Berikutnya</span>
-          <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
-        </button>
+          <button
+            type="button"
+            onClick={() => setShowReviewOptions((prev) => !prev)}
+            aria-expanded={showReviewOptions}
+            className={`clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] border text-sm font-extrabold ${
+              showReviewOptions
+                ? "border-amber-400/60 bg-amber-500/20 text-amber-200"
+                : "border-amber-400/35 bg-amber-500/12 text-amber-300"
+            }`}
+          >
+            <Clock className="h-4 w-4 shrink-0" />
+            <span>Tinjau</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Berikutnya"
+            className="clay-elevated clay-pressable flex h-12 items-center justify-center gap-1.5 rounded-[20px] text-sm font-bold text-[#F4F2FA] sm:px-4"
+          >
+            <span className="hidden sm:inline">Berikutnya</span>
+            <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
+          </button>
+        </div>
+
+        {/* Review Interval Options */}
+        {showReviewOptions && (
+          <div className="clay-surface rounded-[22px] border border-amber-400/25 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                Tinjau lagi dalam:
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowReviewOptions(false)}
+                aria-label="Tutup opsi tinjau"
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#9A94B0]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {REVIEW_OPTIONS.map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() =>
+                    handleScheduleReview(current, opt.ms, opt.label)
+                  }
+                  className="clay-elevated flex h-10 cursor-pointer items-center justify-center rounded-[14px] border border-amber-400/20 px-1.5 text-xs font-extrabold text-[#F4F2FA]"
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Keyboard hints (desktop) */}
@@ -691,7 +758,11 @@ export function FlashcardMode({
         <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
           H
         </kbd>{" "}
-        hafal
+        hafal •{" "}
+        <kbd className="rounded border border-white/10 bg-[#211E33] px-1.5 py-0.5 text-[#F4F2FA]">
+          T
+        </kbd>{" "}
+        tinjau
       </p>
       {toastElement}
     </div>

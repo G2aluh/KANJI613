@@ -13,6 +13,8 @@ import {
   Volume2,
 } from "lucide-react";
 import { useAllLevelsProgress } from "@/hooks/useKanjiProgress";
+import { useCustomKanji } from "@/hooks/useCustomKanji";
+import { CUSTOM_ACCENT } from "@/lib/custom-level";
 import { LEVEL_ORDER, LEVELS, TOTAL_ALL_KANJI } from "@/lib/kanji-data";
 
 export function HomePageClient() {
@@ -23,6 +25,7 @@ export function HomePageClient() {
     grandTotalPermanent,
     grandTotalDue,
   } = useAllLevelsProgress();
+  const { items: customItems, masteredCount: customMastered } = useCustomKanji();
 
   const overallPercent =
     TOTAL_ALL_KANJI > 0
@@ -64,12 +67,18 @@ export function HomePageClient() {
                 <Link
                   key={id}
                   href={lvl.href}
-                  className="clay-pressable inline-flex h-8 min-w-[40px] items-center justify-center rounded-full px-3 text-xs font-bold text-[#9A94B0]"
+                  className="clay-pressable inline-flex h-8 min-w-[36px] items-center justify-center rounded-full px-2 text-xs font-bold text-[#9A94B0] sm:px-3"
                 >
                   {lvl.shortLabel}
                 </Link>
               );
             })}
+            <Link
+              href="/custom"
+              className="clay-pressable inline-flex h-8 min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-bold text-[#8CC0EC] sm:px-3"
+            >
+              Kustom
+            </Link>
           </nav>
         </div>
       </header>
@@ -265,6 +274,50 @@ export function HomePageClient() {
               );
             })}
           </div>
+        </section>
+
+        {/* Personal Custom Deck Card */}
+        <section>
+          <Link
+            href="/custom"
+            className="clay-surface clay-pressable flex flex-col gap-4 rounded-[30px] border border-[#5B9BD5]/30 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          >
+            <div className="min-w-0">
+              <span
+                className="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold text-white"
+                style={{
+                  background: CUSTOM_ACCENT.barStyle,
+                  boxShadow:
+                    "inset 1px 1px 2px rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.3)",
+                }}
+              >
+                Kustom
+              </span>
+              <h3 className="mt-3 text-xl font-extrabold tracking-tight text-[#F4F2FA]">
+                Kanji Kustom (Personal Deck)
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#9A94B0] sm:text-sm">
+                Tambah kanji buatanmu sendiri, simpan catatan, lalu latih dengan Daftar, Flashcard 3D, dan Kuis.
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+              <span className="text-xs font-bold text-[#8CC0EC]">
+                {mounted ? customMastered : 0} / {mounted ? customItems.length : 0} hafal
+              </span>
+              <div
+                className="flex h-11 items-center justify-center gap-2 rounded-[18px] px-5 text-sm font-extrabold text-white"
+                style={{
+                  background: CUSTOM_ACCENT.barStyle,
+                  boxShadow:
+                    "inset 1.5px 1.5px 3px rgba(255,255,255,0.22), inset -2px -3px 5px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.3)",
+                }}
+              >
+                <span>Buka Deck</span>
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </div>
+          </Link>
         </section>
 
         {/* Feature Highlights */}

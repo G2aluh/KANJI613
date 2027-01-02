@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getLevelConfig, LEVEL_ORDER, LEVELS, ONE_HOUR_MS } from "@/lib/kanji-data";
-import type { KanjiProgressEntry, LevelId, MemorizedMap } from "@/types/kanji";
+import type { BuiltInLevelId, KanjiProgressEntry, MemorizedMap } from "@/types/kanji";
 
 const STORAGE_EVENT = "shikashi-progress-change";
+
+function getDueAt(entry: KanjiProgressEntry): number {
+  return entry.reviewAt ?? entry.at + ONE_HOUR_MS;
+}
 
 function parseStoredProgress(raw: string | null): MemorizedMap {
   if (!raw) return {};
@@ -30,6 +34,10 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
           if (typeof entry.at === "number" && Number.isFinite(entry.at)) {
             map[numKey] = {
               at: entry.at,
+              reviewAt:
+                typeof entry.reviewAt === "number" && Number.isFinite(entry.reviewAt)
+                  ? entry.reviewAt
+                  : undefined,
               permanent: Boolean(entry.permanent),
             };
           }
@@ -43,12 +51,11 @@ function parseStoredProgress(raw: string | null): MemorizedMap {
   return {};
 }
 
-function readLevelRaw(levelId: LevelId): string | null {
+function readLevelRaw(levelId: BuiltInLevelId): string | null {
   try {
     const config = LEVELS[levelId];
     const current = window.localStorage.getItem(config.storageKey);
     if (current !== null) return current;
-    // One-time seamless read from legacy JFT key
     if (config.legacyStorageKey) {
       return window.localStorage.getItem(config.legacyStorageKey);
     }
@@ -74,7 +81,7 @@ function getServerSnapshot(): string | null {
 const emptySubscribe = () => () => {};
 
 function computeStats(
-  levelId: LevelId,
+  levelId: BuiltInLevelId,
   map: MemorizedMap,
   now: number
 ): { total: number; memorized: number; permanent: number; due: number } {
@@ -91,13 +98,13 @@ function computeStats(
       continue;
     }
     const current = now || entry.at;
-    if (current - entry.at < ONE_HOUR_MS) memorized += 1;
+    if (current < getDueAt(entry)) memorized += 1;
     else due += 1;
   }
   return { total: items.length, memorized, permanent, due };
 }
 
-export function clearLevelStorage(levelId: LevelId): void {
+export function clearLevelStorage(levelId: BuiltInLevelId): void {
   try {
     const config = LEVELS[levelId];
     window.localStorage.setItem(config.storageKey, JSON.stringify({}));
@@ -125,7 +132,7 @@ export function clearAllLevelsStorage(): void {
   }
 }
 
-export function useKanjiProgress(levelId: LevelId) {
+export function useKanjiProgress(levelId: BuiltInLevelId) {
   const config = getLevelConfig(levelId);
 
   const mounted = useSyncExternalStore(
@@ -144,19 +151,34 @@ export function useKanjiProgress(levelId: LevelId) {
 
   const [now, setNow] = useState<number>(() => 0);
 
+  // Use a 1s tick when any short review timer (< 2 min remaining) is active,
+  // otherwise tick every 15s to stay lightweight.
+  const hasShortTimer = useMemo(() => {
+    if (!mounted || !now) return false;
+    for (const entry of Object.values(memorizedMap)) {
+      if (entry.permanent) continue;
+      const remaining = getDueAt(entry) - now;
+      if (remaining > 0 && remaining <= 2 * 60 * 1000) return true;
+    }
+    return false;
+  }, [memorizedMap, mounted, now]);
+
   useEffect(() => {
     if (!mounted) return;
     const initTimer = window.setTimeout(() => {
       setNow(Date.now());
     }, 0);
-    const interval = window.setInterval(() => {
-      setNow(Date.now());
-    }, 30_000);
+    const interval = window.setInterval(
+      () => {
+        setNow(Date.now());
+      },
+      hasShortTimer ? 1000 : 15_000
+    );
     return () => {
       window.clearTimeout(initTimer);
       window.clearInterval(interval);
     };
-  }, [mounted]);
+  }, [mounted, hasShortTimer]);
 
   const persist = useCallback(
     (next: MemorizedMap) => {
@@ -188,7 +210,7 @@ export function useKanjiProgress(levelId: LevelId) {
       if (!entry) return false;
       if (entry.permanent) return true;
       const current = now || entry.at;
-      return current - entry.at < ONE_HOUR_MS;
+      return current < getDueAt(entry);
     },
     [memorizedMap, mounted, now]
   );
@@ -198,7 +220,7 @@ export function useKanjiProgress(levelId: LevelId) {
       if (!mounted) return false;
       const entry = memorizedMap[no];
       if (!entry || entry.permanent || !now) return false;
-      return now - entry.at >= ONE_HOUR_MS;
+      return now >= getDueAt(entry);
     },
     [memorizedMap, mounted, now]
   );
@@ -209,10 +231,37 @@ export function useKanjiProgress(levelId: LevelId) {
       const entry = memorizedMap[no];
       if (!entry || entry.permanent) return 0;
       const current = now || entry.at;
-      const remaining = ONE_HOUR_MS - (current - entry.at);
+      const remaining = getDueAt(entry) - current;
       return remaining > 0 ? remaining : 0;
     },
     [memorizedMap, mounted, now]
+  );
+
+  /** Marks kanji as permanently memorized ("Hafal") so it won't reappear. */
+  const markPermanent = useCallback(
+    (no: number) => {
+      const current = Date.now();
+      setNow(current);
+      persist({ ...memorizedMap, [no]: { at: current, permanent: true } });
+    },
+    [memorizedMap, persist]
+  );
+
+  /** Schedules a review timer in ms (can be repeated as many times as desired). */
+  const scheduleReview = useCallback(
+    (no: number, durationMs: number) => {
+      const current = Date.now();
+      setNow(current);
+      persist({
+        ...memorizedMap,
+        [no]: {
+          at: current,
+          reviewAt: current + durationMs,
+          permanent: false,
+        },
+      });
+    },
+    [memorizedMap, persist]
   );
 
   const toggleMemorized = useCallback(
@@ -223,16 +272,12 @@ export function useKanjiProgress(levelId: LevelId) {
       const next: MemorizedMap = { ...memorizedMap };
 
       if (!entry) {
-        // First time memorized -> temporary for 60 minutes
-        next[no] = { at: current, permanent: false };
+        next[no] = { at: current, reviewAt: current + ONE_HOUR_MS, permanent: false };
       } else if (entry.permanent) {
-        // Unmark permanent memorized
         delete next[no];
-      } else if (current - entry.at >= ONE_HOUR_MS) {
-        // Marked memorized a 2nd time after review -> PERMANENT!
+      } else if (current >= getDueAt(entry)) {
         next[no] = { at: current, permanent: true };
       } else {
-        // Currently within 60-minute window -> unmark
         delete next[no];
       }
 
@@ -243,15 +288,9 @@ export function useKanjiProgress(levelId: LevelId) {
 
   const markMemorized = useCallback(
     (no: number) => {
-      const current = Date.now();
-      setNow(current);
-      const existing = memorizedMap[no];
-      const makePermanent =
-        existing !== undefined &&
-        (Boolean(existing.permanent) || current - existing.at >= ONE_HOUR_MS);
-      persist({ ...memorizedMap, [no]: { at: current, permanent: makePermanent } });
+      markPermanent(no);
     },
-    [memorizedMap, persist]
+    [markPermanent]
   );
 
   const resetProgress = useCallback(() => {
@@ -296,7 +335,7 @@ export function useKanjiProgress(levelId: LevelId) {
           continue;
         }
         const current = now || entry.at;
-        if (current - entry.at < ONE_HOUR_MS) memorized += 1;
+        if (current < getDueAt(entry)) memorized += 1;
         else due += 1;
       }
       return { total, memorized, permanent, due };
@@ -313,6 +352,8 @@ export function useKanjiProgress(levelId: LevelId) {
     getRemainingMs,
     toggleMemorized,
     markMemorized,
+    markPermanent,
+    scheduleReview,
     resetProgress,
     resetAllLevels,
     totalMemorized: stats.totalMemorized,

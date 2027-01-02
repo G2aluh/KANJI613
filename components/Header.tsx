@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { LEVEL_ORDER, LEVELS } from "@/lib/kanji-data";
+import { CUSTOM_ACCENT } from "@/lib/custom-level";
 import type { LevelConfig } from "@/types/kanji";
 
 interface HeaderProps {
@@ -100,10 +101,10 @@ export function Header({
                     <Flower2 className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-sm font-extrabold leading-tight tracking-tight text-[#F4F2FA] sm:text-base">
+                    <span className="block whitespace-nowrap text-sm font-extrabold leading-tight tracking-tight text-[#F4F2FA] sm:text-base">
                       Shikashi
                     </span>
-                    <span className="block text-[10px] font-medium text-[#9A94B0] sm:text-[11px]">
+                    <span className="hidden whitespace-nowrap text-[10px] font-medium text-[#9A94B0] sm:block sm:text-[11px]">
                       {level.title}
                     </span>
                   </div>
@@ -121,7 +122,7 @@ export function Header({
                       <Link
                         key={id}
                         href={item.href}
-                        className={`clay-pressable inline-flex h-7 min-w-[36px] items-center justify-center rounded-full px-2 text-[11px] font-bold transition-colors sm:h-8 sm:min-w-[40px] sm:px-3 sm:text-xs ${
+                        className={`clay-pressable inline-flex h-7 min-w-[34px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold transition-colors sm:h-8 sm:min-w-[40px] sm:px-3 sm:text-xs ${
                           active
                             ? "text-[#F4F2FA]"
                             : "text-[#9A94B0]"
@@ -140,6 +141,23 @@ export function Header({
                       </Link>
                     );
                   })}
+                  <Link
+                    href="/custom"
+                    className={`clay-pressable inline-flex h-7 min-w-[44px] items-center justify-center rounded-full px-2 text-[11px] font-bold transition-colors sm:h-8 sm:px-3 sm:text-xs ${
+                      level.id === "custom" ? "text-[#F4F2FA]" : "text-[#9A94B0]"
+                    }`}
+                    style={
+                      level.id === "custom"
+                        ? {
+                            background: CUSTOM_ACCENT.barStyle,
+                            boxShadow:
+                              "inset 1px 1px 2px rgba(255,255,255,0.25), 0 3px 8px rgba(0,0,0,0.35)",
+                          }
+                        : undefined
+                    }
+                  >
+                    Kustom
+                  </Link>
                 </nav>
               </div>
 

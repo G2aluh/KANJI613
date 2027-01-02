@@ -1,4 +1,5 @@
-export type LevelId = "jft" | "n5" | "n4";
+export type BuiltInLevelId = "jft" | "n5" | "n4";
+export type LevelId = BuiltInLevelId | "custom";
 
 export interface JftKanjiItem {
   no: number;
@@ -90,11 +91,26 @@ export type ListFilter = "all" | "unmemorized" | "memorized" | "review";
 export type QuizType = "imi" | "yomikata";
 
 export interface KanjiProgressEntry {
-  /** Timestamp (ms) when marked as memorized. */
+  /** Timestamp (ms) when marked as memorized or scheduled for review. */
   at: number;
-  /** True once the user confirms memorized again after the 1-hour review. */
+  /** Optional timestamp (ms) when the item should reappear for review. */
+  reviewAt?: number;
+  /** True when permanently marked as memorized ("Hafal"). */
   permanent?: boolean;
 }
 
 /** Maps kanji `no` -> progress entry (timestamp + optional permanent flag). */
 export type MemorizedMap = Record<number, KanjiProgressEntry>;
+
+export type CustomKanjiStatus = "unlearned" | "mastered";
+
+export interface CustomKanjiItem {
+  id: string;
+  kanji: string;
+  yomikata: string;
+  imi: string;
+  note?: string;
+  status: CustomKanjiStatus;
+  reviewAt?: number;
+  createdAt: number;
+}

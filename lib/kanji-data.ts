@@ -2,10 +2,10 @@ import rawJft from "@/data/kanji_613-v2.json";
 import rawN4 from "@/data/kanji_n4.json";
 import rawN5 from "@/data/kanji_n5_satuan.json";
 import type {
+  BuiltInLevelId,
   JftKanjiItem,
   KanjiDataset,
   LevelConfig,
-  LevelId,
   N4KanjiItem,
   N5KanjiItem,
   NormalizedKanjiItem,
@@ -71,7 +71,7 @@ const n4Pages = n4Raw.pages.map((p) => ({
   })),
 }));
 
-export const LEVELS: Record<LevelId, LevelConfig> = {
+export const LEVELS: Record<BuiltInLevelId, LevelConfig> = {
   jft: {
     id: "jft",
     href: "/jft",
@@ -144,19 +144,19 @@ export const LEVELS: Record<LevelId, LevelConfig> = {
   },
 };
 
-export const LEVEL_ORDER: LevelId[] = ["jft", "n5", "n4"];
+export const LEVEL_ORDER: BuiltInLevelId[] = ["jft", "n5", "n4"];
 
 export const TOTAL_ALL_KANJI = LEVEL_ORDER.reduce(
   (sum, id) => sum + LEVELS[id].totalItems,
   0
 );
 
-export function getLevelConfig(levelId: LevelId): LevelConfig {
+export function getLevelConfig(levelId: BuiltInLevelId): LevelConfig {
   return LEVELS[levelId];
 }
 
 export function getLevelPageItems(
-  levelId: LevelId,
+  levelId: BuiltInLevelId,
   pageNumber: number
 ): NormalizedKanjiItem[] {
   const found = LEVELS[levelId].pages.find((p) => p.page === pageNumber);
@@ -165,7 +165,11 @@ export function getLevelPageItems(
 
 export function formatRemainingTime(ms: number): string {
   if (ms <= 0) return "Siap review";
-  const totalMinutes = Math.ceil(ms / 60000);
+  if (ms < 60_000) {
+    const secs = Math.max(1, Math.ceil(ms / 1000));
+    return `${secs}d lagi`;
+  }
+  const totalMinutes = Math.ceil(ms / 60_000);
   if (totalMinutes >= 60) return "60m lagi";
   return `${totalMinutes}m lagi`;
 }

@@ -10,10 +10,10 @@ import { QuizMode } from "@/components/QuizMode";
 import { SearchResults } from "@/components/SearchResults";
 import { useKanjiProgress } from "@/hooks/useKanjiProgress";
 import { getLevelConfig, getLevelPageItems } from "@/lib/kanji-data";
-import type { LevelId, ListFilter, StudyMode } from "@/types/kanji";
+import type { BuiltInLevelId, ListFilter, StudyMode } from "@/types/kanji";
 
 interface KanjiAppProps {
-  levelId: LevelId;
+  levelId: BuiltInLevelId;
 }
 
 export function KanjiApp({ levelId }: KanjiAppProps) {
@@ -31,6 +31,8 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
     isDueReview,
     getRemainingMs,
     toggleMemorized,
+    markPermanent,
+    scheduleReview,
     resetProgress,
     resetAllLevels,
     totalMemorized,
@@ -201,6 +203,8 @@ export function KanjiApp({ levelId }: KanjiAppProps) {
                   isDueReview={isDueReview}
                   getRemainingMs={getRemainingMs}
                   onToggleMemorized={toggleMemorized}
+                  onMarkPermanent={markPermanent}
+                  onScheduleReview={scheduleReview}
                   onGoToPage={setCurrentPage}
                   onGoToQuiz={() => handleChangeMode("quiz")}
                   onGoToList={() => handleChangeMode("list")}

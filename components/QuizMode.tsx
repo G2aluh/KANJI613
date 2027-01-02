@@ -224,6 +224,8 @@ export function QuizMode({
   // Start screen
   if (!started) {
     const presets: CountPreset[] = [10, 20, 30, "custom"];
+    const showScopeSwitch = level.totalPages > 1;
+    const isTooFewForQuiz = level.allItems.length < 4;
 
     return (
       <div className="clay-surface mx-auto max-w-lg rounded-[32px] p-5 text-center sm:p-8">
@@ -233,8 +235,10 @@ export function QuizMode({
           <Trophy className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
         <h2 className="mt-3.5 text-lg font-extrabold text-[#F4F2FA] sm:mt-4 sm:text-xl">
-          Kuis {level.title} —{" "}
-          {quizScope === "page" ? `Halaman ${pageNumber}` : "Kuis Bebas"}
+          Kuis {level.title}
+          {showScopeSwitch
+            ? ` — ${quizScope === "page" ? `Halaman ${pageNumber}` : "Kuis Bebas"}`
+            : ""}
         </h2>
         <p className="mt-1.5 text-xs text-[#9A94B0] sm:text-sm">
           {quizScope === "page"
@@ -243,6 +247,7 @@ export function QuizMode({
         </p>
 
         {/* Segmented Switch: Halaman Ini / Kuis Bebas */}
+        {showScopeSwitch && (
         <div className="mt-5">
           <div
             className="clay-inset grid grid-cols-2 gap-1 rounded-[20px] p-1"
@@ -282,6 +287,7 @@ export function QuizMode({
             })}
           </div>
         </div>
+        )}
 
         {/* Custom Quiz Settings */}
         {quizScope === "custom" && (
@@ -461,9 +467,15 @@ export function QuizMode({
           </div>
         </div>
 
+        {isTooFewForQuiz && (
+          <p className="mt-5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-300">
+            Tambahkan minimal 4 kanji untuk memulai kuis
+          </p>
+        )}
+
         <button
           type="button"
-          disabled={effectiveCount === 0}
+          disabled={effectiveCount === 0 || isTooFewForQuiz}
           onClick={() => startQuiz(quizType)}
           className="clay-pressable mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[20px] text-sm font-extrabold text-white disabled:opacity-50"
           style={{
